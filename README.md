@@ -95,8 +95,12 @@ python tests/benchmark_fairness.py
 cd ../e2e && npm i && node v09-regression.mjs   # needs both dev servers running
 ```
 
-`DEMO_MODE` env var (default `true`) gates `POST /api/demo/reset`. Set it to
-`false` in any non-demo deployment so a public instance cannot be wiped.
+`DEMO_MODE` env var gates `POST /api/demo/reset`. It defaults to **false**, so
+public deployments refuse reset with 403 — visitors cannot wipe the shared
+database. Set `DEMO_MODE=true` only on private instances used for rehearsing.
+Note: on free hosts (e.g. Render free tier) the SQLite disk is ephemeral and
+the database re-seeds on every restart; the app holds no persistent user data
+by design.
 
 ## Deployment (free tier)
 

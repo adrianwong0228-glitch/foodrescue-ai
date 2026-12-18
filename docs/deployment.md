@@ -10,7 +10,15 @@
    - **Root directory:** `backend`
    - **Build command:** `pip install -r requirements.txt`
    - **Start command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-   - **Environment variable:** `DEMO_MODE=true` (enables demo reset)
+   - **Environment variables:**
+     - `DEMO_MODE` — leave unset/false on the public deployment: the demo
+       reset endpoint then returns 403, so visitors cannot wipe the shared DB.
+       Set it to `true` only on a private instance used for rehearsing.
+     - SQLite persistence: on Render free instances the disk is ephemeral —
+       the database resets on every redeploy/restart. The app re-seeds the
+       synthetic dataset automatically at startup, so this is acceptable for
+       the demo; there is **no persistent user data** by design. State this
+       limitation in the Devpost description.
 4. Free instance note: SQLite lives on the instance disk; on the free tier the
    DB resets on redeploy — acceptable for a demo because the app re-seeds the
    synthetic dataset on every startup. For persistence use a Render Disk (paid)
@@ -66,4 +74,5 @@ to keep the repo config-free; add these 2 lines if you choose this route.)
 - [ ] Dashboard KPIs load (CORS working)
 - [ ] Create donation → Accept → plan execute flow works online
 - [ ] What-If simulate works (read-only DB path)
-- [ ] Demo reset returns 200 only with `DEMO_MODE=true`
+- [ ] Demo reset returns **403** on the public deployment (DEMO_MODE unset)
+- [ ] Backend restart re-seeds data automatically (ephemeral disk accepted)

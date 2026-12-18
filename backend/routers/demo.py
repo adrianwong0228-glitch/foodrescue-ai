@@ -21,7 +21,10 @@ router = APIRouter(prefix="/api/demo", tags=["demo"])
 @router.post("/reset")
 def reset_demo(db: Session = Depends(get_db)):
     """Reset to the seeded Fairview state (demo mode only)."""
-    if os.environ.get("DEMO_MODE", "true").lower() != "true":
+    # Default OFF in shared/public deployments: visitors must not be able to
+    # wipe the shared database. Enable explicitly with DEMO_MODE=true for
+    # controlled demos on private instances.
+    if os.environ.get("DEMO_MODE", "false").lower() != "true":
         raise HTTPException(
             403,
             "Demo reset is disabled outside demo mode (set DEMO_MODE=true to enable).",
