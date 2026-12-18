@@ -120,6 +120,12 @@ Netlify (frontend), or a single Docker container serving both.
 5. Impact conversions (0.45 kg/meal, 2.5 kg CO₂e/kg) are demo assumptions.
 6. Single-vehicle fleet default; capacity is configurable per request.
 
+## License
+
+MIT — see [LICENSE](LICENSE). All third-party dependencies are permissively
+licensed (MIT / BSD-2 / BSD-3 / Apache-2.0); a full audit found no copyleft
+(GPL/AGPL) components.
+
 ## Built with
 
 FastAPI · SQLAlchemy · SQLite · scikit-learn · SciPy (HiGHS) · React 19 ·
