@@ -60,3 +60,19 @@
 - 4-week per-donor/category forecast + weekly history series for charts
 - Actionable recommendations generated from actual model output
 - Graceful not-enough-data path; 3 new tests (total 31 passing)
+
+## Milestone 5 — 2026-12-18
+
+**Route optimisation**
+
+- Vehicle routing over accepted assignments: nearest-neighbour + 2-opt
+  improvement, before/after distance comparison (never worsens; guaranteed by
+  monotonic acceptance in 2-opt)
+- Hard vehicle capacity — jobs packed first-fit into multiple vehicles with
+  feasibility flag per route
+- Urgency rule: stops expiring within 2 h forced to route front
+- Distance clearly labelled as haversine straight-line ESTIMATE, road distance
+  noted as future work; estimated duration via 30 km/h urban average + 10 min/stop
+- POST /api/routing/optimize with configurable capacity; 6 new tests
+  (total 37 passing): empty state, capacity splitting, urgency-first,
+  2-opt monotonicity, invalid input
