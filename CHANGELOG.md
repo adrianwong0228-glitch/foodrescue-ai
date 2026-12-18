@@ -48,3 +48,15 @@
 - /api/impact/trends and /api/impact/by_category for charts
 - 5 new tests (total 28 passing), including empty-state and
   recommended-not-counted-as-rescued checks
+
+## Milestone 4 — 2026-12-18
+
+**Food surplus prediction**
+
+- Chronological 75/25 train/test split (no shuffling — no temporal leakage)
+- Baseline (training mean) vs GradientBoostingRegressor comparison
+- Real metrics on seeded data: baseline MAE 8.87 kg (R2 -0.01),
+  GB MAE 1.83 kg / RMSE 2.63 / R2 0.945 — reported as computed
+- 4-week per-donor/category forecast + weekly history series for charts
+- Actionable recommendations generated from actual model output
+- Graceful not-enough-data path; 3 new tests (total 31 passing)
