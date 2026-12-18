@@ -4,16 +4,18 @@ from __future__ import annotations
 import math
 
 # --- Impact conversion factors -------------------------------------------
-# These are ESTIMATES using publicly documented factors. Sources must be shown
-# in the UI alongside the numbers; we never claim EPA/WRAP unless verified.
-
-# Meals: 1 meal ≈ 0.45 kg of food (common food-bank conversion, e.g. Feeding
-# America uses ~1.2 lbs/meal ≈ 0.54 kg; we use 0.45 kg and label it an estimate).
+# These are DEMO ASSUMPTIONS for the synthetic dataset, not audited values.
+# Meals: 1 meal ≈ 0.45 kg of food — a common food-bank planning convention
+# (Feeding America publishes ~1.2 lb ≈ 0.54 kg/meal; we deliberately use the
+# more conservative 0.45 kg). The exact figure could not be independently
+# verified for all food types, so the UI must present it as a demo assumption.
 KG_PER_MEAL = 0.45
 
-# CO2e: avoided food waste ≈ 2.5 kg CO2e per kg of food (order-of-magnitude
-# estimate consistent with published food-waste LCA ranges of ~1–4+ kg CO2e/kg
-# depending on food type). Labelled as a rough estimate, not a specific agency figure.
+# CO2e: avoided food waste ≈ 2.5 kg CO2e per kg of food — an order-of-magnitude
+# figure consistent with the wide range (~1–4+ kg CO2e/kg) found in published
+# food-waste LCA literature. Food-type-specific verified factors were not
+# available offline, so this is presented as a demo assumption, never as an
+# agency-verified number.
 KG_CO2E_PER_KG_FOOD = 2.5
 
 

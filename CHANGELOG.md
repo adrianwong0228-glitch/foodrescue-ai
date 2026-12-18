@@ -158,3 +158,18 @@
 - docs/test_report_v1.md: full evidence report
 
 **Tests:** 59 backend pytest + 8/8 Playwright e2e, all passing.
+
+## v1.1 Final Release — 2026-12-18
+
+- Accept any kg amount (input + Max shortcut); POST /api/plan/execute commits
+  a whole optimiser plan with execution-time re-validation and duplicate
+  protection (9 new tests)
+- 32-scenario fairness benchmark (identical inputs, same post-hoc metrics):
+  solver proven optimal 32/32; mean kg improvement +446% (median +189%),
+  worst case 0% tie; greedy never worse — all figures synthetic-data results
+- Wording audit: "objective proven optimal" everywhere; never claims maximum
+  possible rescue; single-run +151% figure superseded and labelled synthetic
+- Meals & CO2e factors reclassified as DEMO ASSUMPTION in code, API and UI
+- /api/demo/reset gated by DEMO_MODE env (403 otherwise, tested)
+- Synthetic-data labelling strengthened across README, UI, docs, demo script
+- Regression: 68 pytest + 10/10 Playwright e2e + clean production build

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult } from "../api";
+import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult, type ExecuteResult } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
 
 function FactorBar({ factors }: { factors: Record<string, number> }) {
@@ -32,6 +32,9 @@ export default function Matching() {
   const [globalBusy, setGlobalBusy] = useState(false);
   const [compare, setCompare] = useState<CompareResult | null>(null);
   const [compareBusy, setCompareBusy] = useState(false);
+  const [execBusy, setExecBusy] = useState(false);
+  const [execResult, setExecResult] = useState<ExecuteResult | null>(null);
+  const [acceptQty, setAcceptQty] = useState<number>(1);
 
   const open = donations?.filter((d) => d.remaining_kg > 0) ?? [];
 
@@ -44,15 +47,15 @@ export default function Matching() {
     setRecsLoading(false);
   }
 
-  async function accept(rec: Recommendation) {
+  async function accept(rec: Recommendation, qty: number) {
     if (!sel) return;
     setMsg(null);
     try {
       await post("/matching/accept", {
         donation_id: sel, recipient_id: rec.recipient.id,
-        quantity_kg: Math.min(1, recs?.length ? 1 : 1),
+        quantity_kg: qty,
       });
-      setMsg(`✅ Accepted 1.0 kg for ${rec.recipient.name}.`);
+      setMsg(`✅ Accepted ${qty} kg for ${rec.recipient.name}.`);
       reload();
     } catch (e: any) { setMsg(`⛔ ${e.message}`); }
   }
@@ -79,11 +82,28 @@ export default function Matching() {
   }
 
   async function runCompare() {
-    setMsg(null); setCompareBusy(true); setCompare(null);
+    setMsg(null); setCompareBusy(true); setCompare(null); setExecResult(null);
     try {
       setCompare(await post<CompareResult>("/optimisation/compare", {}));
     } catch (e: any) { setMsg(`⛔ ${e.message}`); }
     setCompareBusy(false);
+  }
+
+  async function executePlan() {
+    if (!compare) return;
+    setMsg(null); setExecBusy(true);
+    try {
+      const r = await post<ExecuteResult>("/plan/execute", {
+        items: compare.optimised.allocations.map((a) => ({
+          donation_id: a.donation_id, recipient_id: a.recipient_id,
+          quantity_kg: a.quantity_kg,
+        })),
+      });
+      setExecResult(r);
+      setMsg(`✅ Plan executed: ${r.executed_count} committed, ${r.skipped_count} skipped by re-validation.`);
+      reload();
+    } catch (e: any) { setMsg(`⛔ ${e.message}`); }
+    setExecBusy(false);
   }
 
   return (
@@ -166,9 +186,25 @@ export default function Matching() {
                       </ul>
                     ) : null}
 
-                    <div className="flex gap-2 mt-3">
-                      <button className="btn text-xs" disabled={!!blocked} onClick={() => accept(rec)}>
-                        Accept 1.0 kg
+                    <div className="flex gap-2 mt-3 items-center flex-wrap">
+                      <input
+                        type="number" min={0.1} step={0.1}
+                        value={acceptQty}
+                        onChange={(e) => setAcceptQty(Number(e.target.value))}
+                        className="input w-24 text-xs py-1.5"
+                        aria-label="Quantity to accept (kg)"
+                      />
+                      <button className="btn text-xs" disabled={!!blocked || acceptQty <= 0}
+                        onClick={() => accept(rec, acceptQty)}>
+                        Accept kg
+                      </button>
+                      <button
+                        className="btn-secondary text-xs"
+                        disabled={!!blocked}
+                        onClick={() => { const q = sel ? (donations?.find(d => d.id === sel)?.remaining_kg ?? 1) : 1; setAcceptQty(Math.min(q, 2000)); }}
+                        title="Set quantity to the donation's full remaining amount"
+                      >
+                        Max
                       </button>
                       <button className="btn-secondary text-xs" onClick={() => flagForReview(rec)}>
                         Flag for manual review
@@ -187,12 +223,18 @@ export default function Matching() {
       {compare && (
         <div className="card p-5 mt-6">
           <h3 className="font-semibold text-sm mb-1">
-            Greedy vs HiGHS Solver — live comparison on identical data
+            Greedy vs HiGHS Solver — live comparison on identical synthetic data
             {compare.optimised.is_proven_optimal && (
-              <span className="badge bg-emerald-100 text-emerald-700 ml-2">proven global optimal</span>
+              <span className="badge bg-emerald-100 text-emerald-700 ml-2"
+                title="The solver proves optimality of this objective function, not maximum possible food rescue">
+                objective proven optimal ✅
+              </span>
             )}
           </h3>
-          <p className="text-[11px] text-neutral-400 mb-3">open surplus: {compare.open_surplus_kg} kg · {compare.note}</p>
+          <p className="text-[11px] text-neutral-400 mb-3">
+            open surplus: {compare.open_surplus_kg} kg · both engines use identical inputs and hard
+            constraints; improvement figures are on synthetic demo data, not real operations · {compare.note}
+          </p>
           <div className="overflow-x-auto">
             <table className="table-base">
               <thead>
@@ -218,6 +260,32 @@ export default function Matching() {
           </div>
           {compare.optimised.objective_note && (
             <p className="text-[11px] text-neutral-400 mt-2">objective: {compare.optimised.objective_note}</p>
+          )}
+          <div className="flex items-center gap-2 mt-3">
+            <button
+              className="btn text-xs"
+              disabled={execBusy || compare.optimised.allocations.length === 0}
+              onClick={executePlan}
+              title="Commit the solver's allocations with full constraint re-validation (duplicates, storage, demand, safety)"
+            >
+              {execBusy ? "Executing…" : `▶ Execute optimiser plan (${compare.optimised.allocations.length} pairs, ${compare.optimised.total_assigned_kg} kg)`}
+            </button>
+            <span className="text-[11px] text-neutral-400">
+              re-validates capacity, demand, stock and food safety at execution time
+            </span>
+          </div>
+          {execResult && (
+            <div className="mt-3 text-xs">
+              <p className={execResult.skipped_count === 0 ? "text-emerald-600" : "text-amber-600"}>
+                ✅ executed {execResult.executed_count} pairs ({execResult.executed_kg} kg,
+                 ~{execResult.meals_equivalent_estimate} meals est.) ·
+                 ⚠️ skipped {execResult.skipped_count} (re-validated as unsafe/invalid)
+                <span className="text-neutral-400"> — synthetic data, demo factors</span>
+              </p>
+              {execResult.items.filter((x: any) => x.status === "skipped").map((x: any, i: number) => (
+                <p key={i} className="text-neutral-500">· pair #{x.donation_id}→#{x.recipient_id}: {x.reason}</p>
+              ))}
+            </div>
           )}
         </div>
       )}

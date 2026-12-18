@@ -18,13 +18,13 @@ router = APIRouter(prefix="/api/impact", tags=["impact"])
 FACTOR_INFO = {
     "kg_per_meal": {
         "value": KG_PER_MEAL,
-        "source": "Common food-bank conversion; Feeding America uses ~1.2 lb (~0.54 kg) per meal. We use 0.45 kg/meal as a conservative estimate.",
-        "caveat": "Actual meal yield varies by food type and portion size.",
+        "source": "DEMO ASSUMPTION. Common food-bank planning convention (~0.45-0.54 kg/meal; Feeding America publishes ~1.2 lb ≈ 0.54 kg). We use 0.45 kg conservatively. Not an audited or agency-verified figure.",
+        "caveat": "Actual meal yield varies by food type and portion size. Treat as a demo planning assumption, not a verified conversion.",
     },
     "kg_co2e_per_kg_food": {
         "value": KG_CO2E_PER_KG_FOOD,
-        "source": "Order-of-magnitude estimate consistent with published food-waste LCA ranges (~1-4+ kg CO2e/kg depending on food type). Not attributed to any specific agency.",
-        "caveat": "Mixed food streams vary widely; treat as a rough planning figure, not an audited value.",
+        "source": "DEMO ASSUMPTION. Order-of-magnitude figure consistent with published food-waste LCA ranges (~1-4+ kg CO2e/kg depending on food type). Not attributed to or verified by any agency.",
+        "caveat": "Mixed food streams vary widely; treat as a demo planning assumption, not an audited value.",
     },
 }
 

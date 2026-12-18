@@ -32,8 +32,12 @@ await page.waitForLoadState("networkidle");
 await page.waitForTimeout(600);
 await page.getByRole("button", { name: /Greedy vs Solver/ }).click();
 await page.waitForTimeout(4000);
-results.t3_compare = await page.getByText("proven global optimal").isVisible().catch(() => false);
+results.t3_compare = await page.getByText("objective proven optimal").isVisible().catch(() => false);
 results.t3_rows = await page.locator("table tbody tr").count();
+// execute the optimiser plan and verify re-validation feedback
+await page.getByRole("button", { name: /Execute optimiser plan/ }).click();
+await page.waitForTimeout(3000);
+results.t3_execute = await page.getByText(/executed \d+ pairs/).isVisible().catch(() => false);
 
 // T4: demo reset from sidebar
 await page.getByRole("button", { name: /Demo reset/ }).click();
@@ -63,10 +67,10 @@ await page.getByRole("button", { name: /Dark mode/ }).click();
 await page.waitForTimeout(400);
 results.t6_dark = await page.evaluate("document.documentElement.classList.contains('dark')");
 
-results.console_errors = errors.length;
+results.console_errors = errors.length; results._err_details = errors.slice(0,3);
 log(JSON.stringify(results, null, 2));
 await browser.close();
-const pass = results.t1_donor_select && results.t2_success_msg && results.t3_compare &&
+const pass = results.t1_donor_select && results.t2_success_msg && results.t3_compare && results.t3_execute &&
              results.t4_reset && results.t4_db_clean && results.t5_mobile_no_hscroll &&
              results.t6_dark && errors.length === 0;
 process.exit(pass ? 0 : 1);

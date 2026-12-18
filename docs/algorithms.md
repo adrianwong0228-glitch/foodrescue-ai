@@ -35,6 +35,33 @@ lots are placed, so no allocation can ever exceed capacity or demand.
 Re-running the global assignment updates existing `recommended` rows instead
 of duplicating them.
 
+### Plan execution (`routers/plan.py`)
+
+The optimiser's allocations can be committed as accepted assignments via
+`POST /api/plan/execute`. Every item is **re-validated at execution time**
+(donation remaining, recipient free storage incl. intra-plan consumption,
+daily demand, cold chain, expiry, duplicate pairs) and invalid items are
+skipped with an explicit reason; valid items commit atomically. This makes
+plan generation and plan execution independent, which is the safe order for
+perishable food.
+
+## 2b. Fairness benchmark (`tests/benchmark_fairness.py`)
+
+32 synthetic scenarios (seed 123) covering tight/loose capacity, low/high
+demand, urgent perishables, cold-chain mismatches, inactive and zero-capacity
+recipients. Both engines receive deep-copied identical inputs and are scored
+by the same post-hoc metrics. Results (seeded run):
+- solver proven optimal in **32/32** scenarios
+- mean rescued-kg improvement **+446 %**, median **+189 %** (synthetic data)
+- worst case **0 %** improvement (greedy ties); greedy wins-or-ties in 7/32
+- average match-score delta +5.8 points
+
+**Wording rule:** "optimal" refers to the solver's proven optimum of *this
+objective function* (kg + 0.6·quality + 0.4·urgency − 0.02·distance per kg).
+It does NOT claim the maximum theoretically rescuable food — a different
+weighting could trade score for raw kg. All percentages are synthetic-data
+results.
+
 ## 2. Surplus prediction (`ml/predict.py`)
 
 - Features: `[week_index, donor_id, category_id]`

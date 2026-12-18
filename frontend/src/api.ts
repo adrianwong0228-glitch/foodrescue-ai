@@ -113,6 +113,14 @@ export interface CompareResult {
   note: string;
 }
 
+export interface ExecuteResult {
+  executed_count: number; skipped_count: number; executed_kg: number;
+  meals_equivalent_estimate: number; co2e_kg_avoided_estimate: number;
+  items: { donation_id: number; recipient_id: number; quantity_kg: number;
+    status: string; reason?: string; assignment_id?: number }[];
+  note: string;
+}
+
 export interface AssistantAnswer {
   answer: string; sources: string[]; grounded: boolean; disclaimer: string;
 }

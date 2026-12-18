@@ -1,7 +1,15 @@
-"""Demo reset endpoint (P2)."""
+"""Demo reset endpoint (P2, gated in v1.1).
+
+Reset is only available when the backend runs in explicit demo mode
+(env DEMO_MODE=true, the default for the hackathon deployment). In any other
+deployment the endpoint refuses with 403 so a public instance cannot have its
+database wiped by anyone.
+"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+import os
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import (Assignment, Donation, Organization, RecipientNeed,
@@ -12,11 +20,12 @@ router = APIRouter(prefix="/api/demo", tags=["demo"])
 
 @router.post("/reset")
 def reset_demo(db: Session = Depends(get_db)):
-    """Reset to the seeded Fairview state: drops user-created records,
-    restores seed donations/needs/storage, keeps organisations.
-
-    Non-destructive to code; used only for repeatable demos.
-    """
+    """Reset to the seeded Fairview state (demo mode only)."""
+    if os.environ.get("DEMO_MODE", "true").lower() != "true":
+        raise HTTPException(
+            403,
+            "Demo reset is disabled outside demo mode (set DEMO_MODE=true to enable).",
+        )
     import seed as seed_module
 
     # wipe dynamic state

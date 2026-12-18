@@ -92,3 +92,32 @@ cd backend && python -m pytest tests/ -q        # 59 unit/integration tests
 cd e2e && node p0-diagnose.mjs                  # POST-flow verification
 cd e2e && node v09-regression.mjs               # 8-point regression
 ```
+
+
+---
+
+# v1.1 Final Audit Addendum (2026-12-18)
+
+1. **Quantity acceptance & plan execution**: Accept now takes any kg amount
+   (with Max shortcut); `POST /api/plan/execute` commits a full optimiser plan
+   with execution-time re-validation (capacity, demand, stock, cold chain,
+   expiry, duplicate protection). 9 new tests (68 total).
+2. **Fairness benchmark** (`tests/benchmark_fairness.py`): 32 synthetic
+   scenarios, identical deep-copied inputs, identical post-hoc metrics,
+   independent timing. Solver proven optimal 32/32; mean kg improvement
+   +446 % (median +189 %, synthetic data); worst case 0 % (tie); greedy
+   wins-or-ties 7/32; avg score delta +5.8. No cherry-picking — seed fixed at
+   123, scenario shapes randomised.
+3. **Wording audit**: "proven optimal" everywhere now refers to the objective
+   function optimum, never "maximum possible food rescue". UI badge text:
+   "objective proven optimal" with explanatory tooltip. The +151 % single-run
+   figure in the v1.0 report is superseded by the 32-scenario benchmark and
+   explicitly labelled synthetic.
+4. **Synthetic labelling**: README banner strengthened; Impact page disclosure
+   now covers improvement percentages; compare panel caption states synthetic
+   data; assistant and demo script close on synthetic framing.
+5. **Factors**: meals & CO2e reclassified as "DEMO ASSUMPTION" in code, API
+   (/api/impact/factors) and UI. No agency attribution claimed.
+6. **Demo reset gating**: 403 unless `DEMO_MODE=true` (tested).
+7. **Regression**: 68 backend pytest + 10-point Playwright e2e all passing,
+   zero console errors; production `npm run build` clean (805 KB dist).

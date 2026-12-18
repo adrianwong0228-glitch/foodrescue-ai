@@ -35,6 +35,15 @@ Open **Matching**, select a donation.
 - Click **Run global assignment** — "one click matches all open surplus
   across the city, splitting lots between recipients, never exceeding demand
   or storage."
+- Click **Greedy vs Solver** — "same inputs, same hard constraints, two
+  engines. On synthetic scenarios the solver averages +446% more rescued kg
+  (median +189%); worst case is a tie — it never does worse. When the solver
+  proves optimality we say exactly that: optimal for this objective function,
+  not maximum possible rescue." All figures are on synthetic demo data.
+- Click **Execute optimiser plan** — "committing the plan re-validates every
+  constraint at execution time: capacity, demand, expiry, cold chain,
+  duplicates. Anything unsafe is skipped with a reason — humans stay in the
+  loop."
 
 ## 1:30–2:05 — Routing
 
@@ -66,7 +75,8 @@ answers only from live data and refuses to invent numbers."
 Close: "FoodRescue AI — predict waste before it happens, match it
 explainably, route it efficiently, and stress-test the whole system. Built
 with FastAPI, scikit-learn and React, fully open-source, zero paid APIs.
-Thank you."
+Every number you saw came from synthetic demo data with disclosed
+assumptions. Thank you."
 
 ---
 

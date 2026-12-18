@@ -60,7 +60,8 @@ await page.waitForTimeout(800);
 const card = page.locator("button:has(p)").filter({ hasText: /#1|surplus/i }).first();
 await card.click();
 await page.waitForTimeout(1500);
-const acceptBtn = page.getByRole("button", { name: "Accept 1.0 kg" }).first();
+await page.getByRole("button", { name: /Accept kg/ }).first().locator("xpath=preceding-sibling::input").fill("1").catch(() => {});
+const acceptBtn = page.getByRole("button", { name: /Accept kg/ }).first();
 const enabled = await acceptBtn.isEnabled();
 log("accept enabled:", enabled);
 if (enabled) {

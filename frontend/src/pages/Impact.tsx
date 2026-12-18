@@ -3,9 +3,9 @@ import { Kpi, Loading, ErrorBox, PageHeader, useFetch } from "../components/ui";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 const FACTOR_DISCLOSURE = [
-  ["Meals", "1 meal ≈ 0.45 kg food. Common food-bank conversion; Feeding America uses ~1.2 lb (~0.54 kg)/meal. We use 0.45 kg as a conservative estimate."],
-  ["CO₂e", "≈ 2.5 kg CO2e per kg food avoided. Order-of-magnitude estimate consistent with published food-waste LCA ranges (~1–4+ kg/kg by food type). Not attributed to any specific agency."],
-  ["Data", "All underlying records are synthetic demo data for the fictional city of Fairview."],
+  ["Meals", "DEMO ASSUMPTION: 1 meal ≈ 0.45 kg food — a common food-bank planning convention (Feeding America publishes ~1.2 lb ≈ 0.54 kg/meal). Not an audited or agency-verified figure."],
+  ["CO₂e", "DEMO ASSUMPTION: ≈ 2.5 kg CO2e per kg food avoided — order-of-magnitude figure consistent with published food-waste LCA ranges (~1–4+ kg/kg by food type). Not attributed to or verified by any agency."],
+  ["Data", "All underlying records are synthetic demo data for the fictional city of Fairview. Any improvement percentages (e.g. solver vs greedy) are measured on synthetic scenarios, not real-world operations."],
 ];
 
 export default function Impact() {
