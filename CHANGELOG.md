@@ -36,3 +36,15 @@
 - 12 new tests (total 23 passing): ranking order, accept flow, partial/full
   status transitions, capacity/demand rejection, cold-chain block, short
   shelf-life block, flagged review flow, no-suitable-recipient cases
+
+## Milestone 3 — 2026-12-18
+
+**Impact analytics API**
+
+- /api/impact/summary: rescued kg, meal & CO2e estimates, completion rate,
+  match efficiency, recommended-vs-accepted distinction, synthetic-data disclaimer
+- /api/impact/factors: conversion factors with sources and caveats exposed for
+  UI disclosure; no false agency attribution (EPA/WRAP claims explicitly absent)
+- /api/impact/trends and /api/impact/by_category for charts
+- 5 new tests (total 28 passing), including empty-state and
+  recommended-not-counted-as-rescued checks
