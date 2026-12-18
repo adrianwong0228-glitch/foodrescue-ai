@@ -1,0 +1,25 @@
+"""FastAPI entry point for FoodRescue AI."""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from routers import management
+import seed as seed_module
+
+app = FastAPI(title="FoodRescue AI", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+)
+
+app.include_router(management.router)
+
+
+@app.on_event("startup")
+def startup() -> None:
+    seed_module.seed()
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "service": "FoodRescue AI", "data": "synthetic (Fairview demo dataset)"}
