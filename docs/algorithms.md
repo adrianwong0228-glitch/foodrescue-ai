@@ -50,11 +50,19 @@ perishable food.
 32 synthetic scenarios (seed 123) covering tight/loose capacity, low/high
 demand, urgent perishables, cold-chain mismatches, inactive and zero-capacity
 recipients. Both engines receive deep-copied identical inputs and are scored
-by the same post-hoc metrics. Results (seeded run):
+by the same post-hoc metrics. Results after a fairness audit fixed a greedy implementation bug (the
+baseline had been allocating only one 0.5 kg lot per donation-recipient
+pair; it now allocates lots until a constraint blocks it — 68 tests still
+pass, and the *reported* solver advantage dropped dramatically):
+
 - solver proven optimal in **32/32** scenarios
-- mean rescued-kg improvement **+446 %**, median **+189 %** (synthetic data)
-- worst case **0 %** improvement (greedy ties); greedy wins-or-ties in 7/32
-- average match-score delta +5.8 points
+- aggregate rescued kg: greedy 838.3 vs solver 848.2 — **+1.2 %**
+- per-scenario: solver better in 11/32, ties 21/32, greedy wins 0/32
+- mean per-scenario kg improvement +1.1 % (median 0 %), best case +10.3 %
+- average match-score delta **+5.8 points** (solver consistently picks
+  equal-quantity plans with higher match quality)
+- earlier "+446 % / +151 %" figures were artefacts of the unfair baseline
+  and are retracted
 
 **Wording rule:** "optimal" refers to the solver's proven optimum of *this
 objective function* (kg + 0.6·quality + 0.4·urgency − 0.02·distance per kg).

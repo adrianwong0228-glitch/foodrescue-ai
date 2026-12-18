@@ -189,31 +189,37 @@ def global_assignment(donations, recipients, needs_by_recipient) -> dict:
     total_kg = 0.0
     score_sum, score_n = 0.0, 0
 
-    def lot_kg(d_id: int) -> float:
-        return min(LOT, remaining_now[d_id])
-
-    for d, r, s in pairs:
-        if remaining_now[d.id] <= 1e-9:
-            continue
-        kg = lot_kg(d.id)
-        # hard constraints: storage capacity, demand, donation remainder
-        if kg > free_now[r.id] + 1e-9 or kg > demand_now[r.id] + 1e-9:
-            continue
-        key = (d.id, r.id)
-        if key not in assigned:
-            assigned[key] = {"donation_id": d.id, "donation": d.title,
-                             "recipient_id": r.id, "recipient": r.name,
-                             "quantity_kg": 0.0, "score": s["score"],
-                             "factors": s["factors"], "reasons": s["reasons"],
-                             "constraints": s["constraints"], "flags": s["flags"],
-                             "distance_km": s["distance_km"]}
-        assigned[key]["quantity_kg"] = round(assigned[key]["quantity_kg"] + kg, 1)
-        remaining_now[d.id] = round(remaining_now[d.id] - kg, 1)
-        free_now[r.id] = round(free_now[r.id] - kg, 1)
-        demand_now[r.id] = round(demand_now[r.id] - kg, 1)
-        total_kg += kg
-        score_sum += s["score"]
-        score_n += 1
+    # fair greedy: keep allocating lots from each pair until a constraint blocks it
+    # (single-pass one-lot-per-pair would artificially handicap the baseline)
+    progress = True
+    pair_idx = 0
+    while progress:
+        progress = False
+        for d, r, s in pairs:
+            if remaining_now[d.id] <= 1e-9:
+                continue
+            kg = min(LOT, remaining_now[d.id])
+            if kg > free_now[r.id] + 1e-9 or kg > demand_now[r.id] + 1e-9:
+                continue
+            key = (d.id, r.id)
+            if key not in assigned:
+                assigned[key] = {"donation_id": d.id, "donation": d.title,
+                                 "recipient_id": r.id, "recipient": r.name,
+                                 "quantity_kg": 0.0, "score": s["score"],
+                                 "factors": s["factors"], "reasons": s["reasons"],
+                                 "constraints": s["constraints"], "flags": s["flags"],
+                                 "distance_km": s["distance_km"]}
+            assigned[key]["quantity_kg"] = round(assigned[key]["quantity_kg"] + kg, 1)
+            remaining_now[d.id] = round(remaining_now[d.id] - kg, 1)
+            free_now[r.id] = round(free_now[r.id] - kg, 1)
+            demand_now[r.id] = round(demand_now[r.id] - kg, 1)
+            total_kg += kg
+            progress = True
+        # loop again while any lot was placed in the previous sweep
+    for a in assigned.values():
+        if a["quantity_kg"] > 0:
+            score_sum += a["score"]
+            score_n += 1
 
     return {"allocations": list(assigned.values()),
             "total_assigned_kg": round(total_kg, 1),

@@ -121,3 +121,28 @@ cd e2e && node v09-regression.mjs               # 8-point regression
 6. **Demo reset gating**: 403 unless `DEMO_MODE=true` (tested).
 7. **Regression**: 68 backend pytest + 10-point Playwright e2e all passing,
    zero console errors; production `npm run build` clean (805 KB dist).
+
+
+---
+
+# v1.1 Final Audit — Benchmark Statistics Correction (2026-12-18)
+
+Your audit request surfaced a real fairness bug. The greedy baseline had been
+allocating **one 0.5 kg lot per donation-recipient pair** (single pass over
+pairs), while the LP solver allocates continuously — artificially handicapping
+the baseline and inflating the solver advantage to "+446 %".
+
+**Fix:** greedy now allocates lots across repeated sweeps until no constraint
+allows more (ml/matching.py). All 68 tests still pass.
+
+**Honest 32-scenario results after the fix (seed 123, synthetic data):**
+- aggregate: greedy 838.3 kg vs solver 848.2 kg → **+1.2 % total kg**
+- solver better in 11/32 scenarios, ties 21/32, greedy wins 0/32
+- mean per-scenario improvement +1.1 %, median 0 %, best +10.3 %
+- match-quality delta +5.8 score points (solver's main advantage is picking
+  equal-volume plans with better quality/urgency, not raw volume)
+- solver proven optimal 32/32
+
+**Retracted:** "+446 % mean / +151 %" from earlier reports were artefacts of
+the unfair baseline. All Devpost/README material uses only the post-fix,
+honest numbers labelled as synthetic-data results.
