@@ -13,24 +13,27 @@ const STATUS_TONE: Record<string, string> = {
 
 export default function Surplus() {
   const { data, error, loading, reload } = useFetch<Donation[]>(() => get("/donations"));
-  const [form, setForm] = useState({ title: "", category: "produce", quantity_kg: 5, expires_in_hours: 24, needs_cold_chain: false });
+  const { data: donors } = useFetch<{ id: number; name: string; role: string }[]>(() => get("/organizations"));
+  const [form, setForm] = useState({ title: "", category: "produce", quantity_kg: 5, expires_in_hours: 24, needs_cold_chain: false, donor_id: null as number | null });
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   async function submit() {
-    setBusy(true); setFormError(null);
+    setBusy(true); setFormError(null); setSuccess(null);
     try {
-      await post("/donations", form);
+      const r = await post<{ id: number }>("/donations", form);
       setForm({ ...form, title: "" });
+      setSuccess(`✅ Registered donation #${r.id}. Run matching to find recipients.`);
       reload();
-    } catch (e: any) { setFormError(e.message); }
+    } catch (e: any) { setFormError(`⛔ ${e.message}`); }
     setBusy(false);
   }
 
   async function remove(id: number) {
-    setBusy(true); setFormError(null);
-    try { await del(`/donations/${id}`); reload(); }
-    catch (e: any) { setFormError(e.message); }
+    setBusy(true); setFormError(null); setSuccess(null);
+    try { await del(`/donations/${id}`); setSuccess(`🗑️ Donation #${id} deleted.`); reload(); }
+    catch (e: any) { setFormError(`⛔ ${e.message}`); }
     setBusy(false);
   }
 
@@ -41,6 +44,13 @@ export default function Surplus() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="card p-5 space-y-3">
           <h3 className="font-semibold text-sm">Register new surplus</h3>
+          <select className="input" value={form.donor_id ?? ""}
+            onChange={(e) => setForm({ ...form, donor_id: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">Donor: first available (demo)</option>
+            {donors?.filter((o) => o.role === "donor").map((o) => (
+              <option key={o.id} value={o.id}>{o.name}</option>
+            ))}
+          </select>
           <input className="input" placeholder="Title, e.g. Vegetable crates"
             value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <select className="input" value={form.category}
@@ -65,6 +75,7 @@ export default function Surplus() {
             Needs cold chain ❄️
           </label>
           {formError && <p className="text-xs text-red-600">{formError}</p>}
+          {success && <p className="text-xs text-emerald-600">{success}</p>}
           <button className="btn w-full justify-center" disabled={busy || !form.title} onClick={submit}>
             {busy ? "Saving…" : "Register surplus"}
           </button>

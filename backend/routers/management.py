@@ -21,6 +21,7 @@ class DonationIn(BaseModel):
     needs_cold_chain: bool = False
     expires_in_hours: float = Field(gt=0, le=24 * 14)
     notes: str = ""
+    donor_id: int | None = None  # optional explicit donor; defaults to first donor (demo mode)
 
 
 class RecipientIn(BaseModel):
@@ -67,10 +68,15 @@ def list_donations(status: str | None = None, db: Session = Depends(get_db)):
 def create_donation(payload: DonationIn, db: Session = Depends(get_db)):
     if payload.category not in VALID_CATEGORIES:
         raise HTTPException(422, f"category must be one of {sorted(VALID_CATEGORIES)}")
-    # Demo donor: in a full auth system this comes from the session user.
-    donor = db.query(Organization).filter(Organization.role == "donor").first()
-    if donor is None:
-        raise HTTPException(400, "No donor organisation exists; seed the database first.")
+    if payload.donor_id is not None:
+        donor = db.get(Organization, payload.donor_id)
+        if not donor or donor.role != "donor":
+            raise HTTPException(404, "Donor organisation not found")
+    else:
+        # Demo mode: no auth yet, fall back to the first donor.
+        donor = db.query(Organization).filter(Organization.role == "donor").first()
+        if donor is None:
+            raise HTTPException(400, "No donor organisation exists; seed the database first.")
     now = dt.datetime.now(dt.UTC)
     d = Donation(
         donor_id=donor.id, title=payload.title, category=payload.category,

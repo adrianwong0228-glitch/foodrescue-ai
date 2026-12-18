@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { get, post, type Donation, type Recommendation, type Allocation } from "../api";
+import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
 
 function FactorBar({ factors }: { factors: Record<string, number> }) {
@@ -29,6 +29,9 @@ export default function Matching() {
   const [recsLoading, setRecsLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [globalResult, setGlobalResult] = useState<Allocation[] | null>(null);
+  const [globalBusy, setGlobalBusy] = useState(false);
+  const [compare, setCompare] = useState<CompareResult | null>(null);
+  const [compareBusy, setCompareBusy] = useState(false);
 
   const open = donations?.filter((d) => d.remaining_kg > 0) ?? [];
 
@@ -66,18 +69,32 @@ export default function Matching() {
   }
 
   async function runGlobal() {
-    setMsg(null);
+    setMsg(null); setGlobalBusy(true);
     try {
       const r = await post<{ allocations: Allocation[] }>("/matching/global", {});
       setGlobalResult(r.allocations);
       setMsg(`✅ Global assignment complete: ${r.allocations.length} pairs.`);
-    } catch (e: any) { setMsg(e.message); }
+    } catch (e: any) { setMsg(`⛔ ${e.message}`); }
+    setGlobalBusy(false);
+  }
+
+  async function runCompare() {
+    setMsg(null); setCompareBusy(true); setCompare(null);
+    try {
+      setCompare(await post<CompareResult>("/optimisation/compare", {}));
+    } catch (e: any) { setMsg(`⛔ ${e.message}`); }
+    setCompareBusy(false);
   }
 
   return (
     <div className="p-8 max-w-6xl">
       <PageHeader title="Intelligent Matching" subtitle="Explainable recommendations with food-safety flags. Nothing unsafe is auto-approved.">
-        <button onClick={runGlobal} className="btn text-sm">Run global assignment</button>
+        <button onClick={runGlobal} className="btn text-sm" disabled={globalBusy}>
+          {globalBusy ? "Assigning…" : "Run global assignment"}
+        </button>
+        <button onClick={runCompare} className="btn-secondary text-sm" disabled={compareBusy}>
+          {compareBusy ? "Solving…" : "Greedy vs Solver ⚖️"}
+        </button>
       </PageHeader>
 
       {msg && <div className="card p-3 mb-4 text-sm">{msg}</div>}
@@ -164,6 +181,46 @@ export default function Matching() {
           )}
         </div>
       </div>
+
+      {compareBusy && <div className="card p-5 mt-6 text-sm text-neutral-400">Solving LP with HiGHS…</div>}
+
+      {compare && (
+        <div className="card p-5 mt-6">
+          <h3 className="font-semibold text-sm mb-1">
+            Greedy vs HiGHS Solver — live comparison on identical data
+            {compare.optimised.is_proven_optimal && (
+              <span className="badge bg-emerald-100 text-emerald-700 ml-2">proven global optimal</span>
+            )}
+          </h3>
+          <p className="text-[11px] text-neutral-400 mb-3">open surplus: {compare.open_surplus_kg} kg · {compare.note}</p>
+          <div className="overflow-x-auto">
+            <table className="table-base">
+              <thead>
+                <tr><th>Engine</th><th>Rescued kg</th><th>Avg score</th><th>Unmatched kg</th><th>Compute time</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="font-medium">{compare.greedy.engine}</td>
+                  <td>{compare.greedy.total_assigned_kg}</td>
+                  <td>{compare.greedy.avg_score}</td>
+                  <td>{compare.greedy.unmatched_kg}</td>
+                  <td>{compare.greedy.compute_time_ms} ms</td>
+                </tr>
+                <tr className="bg-emerald-50/50 dark:bg-emerald-900/10">
+                  <td className="font-medium">{compare.optimised.engine} {compare.optimised.is_proven_optimal ? "✅" : "⚠️"}</td>
+                  <td className="font-semibold text-emerald-700 dark:text-emerald-400">{compare.optimised.total_assigned_kg}</td>
+                  <td>{compare.optimised.avg_score}</td>
+                  <td>{compare.optimised.unmatched_kg}</td>
+                  <td>{compare.optimised.compute_time_ms} ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {compare.optimised.objective_note && (
+            <p className="text-[11px] text-neutral-400 mt-2">objective: {compare.optimised.objective_note}</p>
+          )}
+        </div>
+      )}
 
       {globalResult && (
         <div className="card p-5 mt-6">

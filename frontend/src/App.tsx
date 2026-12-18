@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, NavLink, Navigate } from "react-router-dom";
+import { post } from "./api";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import Surplus from "./pages/Surplus";
@@ -27,10 +28,23 @@ export default function App() {
   const [dark, setDark] = useState(
     () => localStorage.getItem("fr-theme") === "dark"
   );
+  const [resetState, setResetState] = useState<"idle" | "busy" | "done" | "error">("idle");
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("fr-theme", dark ? "dark" : "light");
   }, [dark]);
+
+  async function resetDemo() {
+    setResetState("busy");
+    try {
+      await post("/demo/reset", {});
+      setResetState("done");
+      setTimeout(() => window.location.reload(), 600);
+    } catch {
+      setResetState("error");
+      setTimeout(() => setResetState("idle"), 2500);
+    }
+  }
 
   return (
     <div className="min-h-screen flex">
@@ -56,6 +70,18 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
+        <button
+          onClick={resetDemo}
+          disabled={resetState === "busy"}
+          className={`m-3 mt-0 btn-secondary justify-center text-sm ${
+            resetState === "done" ? "!bg-emerald-600 !text-white" :
+            resetState === "error" ? "!bg-red-600 !text-white" : ""}`}
+          title="Reset to the seeded Fairview demo dataset"
+        >
+          {resetState === "busy" ? "Resetting…" :
+           resetState === "done" ? "✅ Reset done" :
+           resetState === "error" ? "⛔ Reset failed" : "🔄 Demo reset"}
+        </button>
         <button
           onClick={() => setDark(!dark)}
           className="m-3 btn-secondary justify-center text-sm"

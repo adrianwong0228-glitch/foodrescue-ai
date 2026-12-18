@@ -130,3 +130,31 @@
   via curl/pytest. Suspected in-app-browser automation quirk vs React 19
   synthetic events; needs a manual human-browser pass before recording the
   demo video.
+
+## v1.0 Release Candidate — 2026-12-18
+
+**P0 — POST verification (resolved)**
+- Instrumented Playwright run on real Chromium: Surplus create / Matching
+  accept / What-If simulate all pass with request, response, DB and UI-level
+  evidence; zero console errors. Earlier failures confirmed as an
+  in-app-browser automation environment quirk, not an application bug.
+- Network failures now surface explicit UI errors; POST buttons have
+  busy/success/error states.
+
+**P1 — Global optimisation**
+- ml/optimizer.py: HiGHS LP (scipy linprog) maximising kg + quality +
+  urgency − distance under quantity/storage/demand/safety constraints;
+  greedy retained as baseline and fallback.
+- POST /api/optimisation/compare runs both engines on identical data.
+  Live result: greedy 37.5 kg (score 62.5) vs HiGHS 94.2 kg (score 83.8,
+  proven optimal) — +151% rescued food, 14.2 ms solve time.
+- UI: Matching page comparison panel; "proven global optimal" badge shown
+  only when solver status is optimal.
+
+**P2 — Demo readiness**
+- POST /api/demo/reset + sidebar Demo reset button (state feedback included)
+- Explicit donor_id on POST /donations + donor dropdown in Surplus form
+- Mobile (390px) layout verified, no horizontal overflow; dark mode verified
+- docs/test_report_v1.md: full evidence report
+
+**Tests:** 59 backend pytest + 8/8 Playwright e2e, all passing.

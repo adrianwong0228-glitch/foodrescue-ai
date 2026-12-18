@@ -1,10 +1,18 @@
 export const API = "http://127.0.0.1:8000/api";
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch (e) {
+    // network-level failure (server down, CORS, etc.) — surface it clearly
+    throw new Error(
+      `Network error reaching the API (${init?.method ?? "GET"} ${path}). Is the backend running on port 8000?`
+    );
+  }
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
     const msg = typeof detail?.detail === "object"
@@ -93,6 +101,16 @@ export interface Allocation {
   donation_id: number; donation: string; recipient_id: number; recipient: string;
   quantity_kg: number; score: number; factors: Record<string, number>;
   reasons: string[]; constraints: string[]; flags: string[]; distance_km: number;
+}
+
+export interface CompareResult {
+  greedy: { total_assigned_kg: number; avg_score: number; allocations: Allocation[];
+    unmatched_kg: number; compute_time_ms: number; engine: string };
+  optimised: { total_assigned_kg: number; avg_score: number; allocations: Allocation[];
+    unmatched_kg: number; compute_time_ms: number; status: string; engine: string;
+    objective_note?: string; is_proven_optimal: boolean };
+  open_surplus_kg: number;
+  note: string;
 }
 
 export interface AssistantAnswer {
