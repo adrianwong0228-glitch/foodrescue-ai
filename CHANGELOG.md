@@ -17,3 +17,22 @@
 **Known issues / notes**
 - Demo donor for POST /donations is fixed (first donor) until authentication exists
 - Storage-capacity enforcement is implemented at matching time (M2), not at API level
+
+## Milestone 2 — 2026-12-18
+
+**Intelligent matching engine**
+
+- Weighted scoring model (quantity 25% / category 20% / distance 20% / shelf
+  life 20% / capacity 15%) with full score breakdown, textual reasons and
+  constraints per recommendation, and explicit unmatched reasons
+- Global assignment across all open donations: splittable 0.5 kg lots,
+  greedy score-ordered allocation with hard constraint checks (recipient free
+  storage, daily demand, donation remainder), ties broken by distance
+- Food safety as hard constraint: cold-chain mismatch blocks auto-accept (409
+  safety_review_required); shelf life < 2 h requires manual review via /review
+  endpoint; expired donations excluded
+- Endpoints: GET recommend/{id}, POST accept, POST review, POST global,
+  GET assignments; duplicate-assignment prevention on global rerun
+- 12 new tests (total 23 passing): ranking order, accept flow, partial/full
+  status transitions, capacity/demand rejection, cold-chain block, short
+  shelf-life block, flagged review flow, no-suitable-recipient cases
