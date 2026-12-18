@@ -89,3 +89,16 @@
   (absolute and %) plus explicit methodology note
 - No-op scenario and unknown recipient rejected with 422/404
 - 8 new tests (total 45 passing), including database-immutability check
+
+## Milestone 7 — 2026-12-18
+
+**Retrieval-based AI assistant**
+
+- POST /api/assistant/ask: intent detection over six areas (impact, waste,
+  matching, safety, routing, inventory) with live database retrieval
+- Every number in an answer is queried from the DB at ask-time; answers cite
+  their sources; unknown questions explicitly refuse rather than invent
+- Explains specific match decisions (score, reasons, weights) by donation id
+- No external LLM calls — fully offline and deterministic
+- 7 new tests (total 52 passing), including live-number-match and
+  no-hallucinated-agency-claims checks
