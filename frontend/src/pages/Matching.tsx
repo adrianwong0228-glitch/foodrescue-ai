@@ -1,0 +1,189 @@
+import { useState } from "react";
+import { get, post, type Donation, type Recommendation, type Allocation } from "../api";
+import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
+
+function FactorBar({ factors }: { factors: Record<string, number> }) {
+  const labels: Record<string, string> = {
+    quantity: "Quantity", category: "Category", distance: "Distance",
+    shelf_life: "Shelf life", capacity: "Capacity",
+  };
+  return (
+    <div className="space-y-1 mt-2">
+      {Object.entries(factors).map(([k, v]) => (
+        <div key={k} className="flex items-center gap-2 text-xs">
+          <span className="w-20 text-neutral-500">{labels[k] ?? k}</span>
+          <div className="flex-1 h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${v * 100}%` }} />
+          </div>
+          <span className="w-8 text-right text-neutral-400">{Math.round(v * 100)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function Matching() {
+  const { data: donations, loading, error, reload } = useFetch<Donation[]>(() => get("/donations"));
+  const [sel, setSel] = useState<number | null>(null);
+  const [recs, setRecs] = useState<Recommendation[] | null>(null);
+  const [recsLoading, setRecsLoading] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [globalResult, setGlobalResult] = useState<Allocation[] | null>(null);
+
+  const open = donations?.filter((d) => d.remaining_kg > 0) ?? [];
+
+  async function recommend(id: number) {
+    setSel(id); setRecsLoading(true); setMsg(null); setRecs(null);
+    try {
+      const r = await get<{ recommendations: Recommendation[] }>(`/matching/recommend/${id}`);
+      setRecs(r.recommendations);
+    } catch (e: any) { setMsg(e.message); }
+    setRecsLoading(false);
+  }
+
+  async function accept(rec: Recommendation) {
+    if (!sel) return;
+    setMsg(null);
+    try {
+      await post("/matching/accept", {
+        donation_id: sel, recipient_id: rec.recipient.id,
+        quantity_kg: Math.min(1, recs?.length ? 1 : 1),
+      });
+      setMsg(`✅ Accepted 1.0 kg for ${rec.recipient.name}.`);
+      reload();
+    } catch (e: any) { setMsg(`⛔ ${e.message}`); }
+  }
+
+  async function flagForReview(rec: Recommendation) {
+    if (!sel) return;
+    try {
+      await post("/matching/review", {
+        donation_id: sel, recipient_id: rec.recipient.id,
+        reason: "flagged from matching UI",
+      });
+      setMsg(`🚩 ${rec.recipient.name} flagged for manual review.`);
+    } catch (e: any) { setMsg(e.message); }
+  }
+
+  async function runGlobal() {
+    setMsg(null);
+    try {
+      const r = await post<{ allocations: Allocation[] }>("/matching/global", {});
+      setGlobalResult(r.allocations);
+      setMsg(`✅ Global assignment complete: ${r.allocations.length} pairs.`);
+    } catch (e: any) { setMsg(e.message); }
+  }
+
+  return (
+    <div className="p-8 max-w-6xl">
+      <PageHeader title="Intelligent Matching" subtitle="Explainable recommendations with food-safety flags. Nothing unsafe is auto-approved.">
+        <button onClick={runGlobal} className="btn text-sm">Run global assignment</button>
+      </PageHeader>
+
+      {msg && <div className="card p-3 mb-4 text-sm">{msg}</div>}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div>
+          <h3 className="text-sm font-semibold mb-3 text-neutral-500">Open donations</h3>
+          {loading ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} />
+            : open.length === 0 ? <Empty text="No open donations." /> : (
+            <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+              {open.map((d) => (
+                <button key={d.id} onClick={() => recommend(d.id)}
+                  className={`card p-3 w-full text-left text-sm transition-colors ${
+                    sel === d.id ? "border-emerald-500 ring-1 ring-emerald-500" : "hover:border-emerald-300"}`}>
+                  <p className="font-medium">{d.title}</p>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    #{d.id} · {d.category.replace("_", " ")} · {d.remaining_kg} kg
+                    {d.needs_cold_chain && " ❄️"}
+                  </p>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-2">
+          <h3 className="text-sm font-semibold mb-3 text-neutral-500">
+            Recommendations {sel !== null && <span className="text-emerald-600">for donation #{sel}</span>}
+          </h3>
+          {recsLoading ? <Loading /> : !recs ? <Empty text="Select a donation to see ranked, explainable recommendations." /> : (
+            <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+              {recs.map((rec) => {
+                const blocked = rec.manual_review_required || rec.unmatched_reason;
+                return (
+                  <div key={rec.recipient.id} className={`card p-4 ${blocked ? "opacity-90" : ""}`}>
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div>
+                        <p className="font-semibold">{rec.recipient.name}
+                          {rec.recipient.cold_chain && " ❄️"}</p>
+                        <p className="text-xs text-neutral-400">{rec.recipient.org_type}
+                          {rec.distance_km !== undefined && ` · ${rec.distance_km} km (est.)`}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-xl font-bold ${blocked ? "text-neutral-400" : "text-emerald-600"}`}>
+                          {rec.unmatched_reason ? "—" : rec.score}
+                        </p>
+                        <p className="text-[10px] text-neutral-400">match score / 100</p>
+                      </div>
+                    </div>
+
+                    {rec.unmatched_reason && (
+                      <p className="text-xs text-amber-600 mt-2">⚠️ {rec.unmatched_reason}</p>
+                    )}
+                    {rec.factors && <FactorBar factors={rec.factors} />}
+
+                    {rec.reasons?.length ? (
+                      <ul className="text-xs mt-2 space-y-0.5">
+                        {rec.reasons.map((r, i) => <li key={i} className="text-emerald-700 dark:text-emerald-400">✓ {r}</li>)}
+                      </ul>
+                    ) : null}
+                    {rec.constraints?.length ? (
+                      <ul className="text-xs mt-1 space-y-0.5">
+                        {rec.constraints.map((r, i) => <li key={i} className="text-amber-600">△ {r}</li>)}
+                      </ul>
+                    ) : null}
+                    {rec.flags?.length ? (
+                      <ul className="text-xs mt-1 space-y-0.5">
+                        {rec.flags.map((r, i) => <li key={i} className="text-red-600 font-medium">🚩 {r}</li>)}
+                      </ul>
+                    ) : null}
+
+                    <div className="flex gap-2 mt-3">
+                      <button className="btn text-xs" disabled={!!blocked} onClick={() => accept(rec)}>
+                        Accept 1.0 kg
+                      </button>
+                      <button className="btn-secondary text-xs" onClick={() => flagForReview(rec)}>
+                        Flag for manual review
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {globalResult && (
+        <div className="card p-5 mt-6">
+          <h3 className="font-semibold text-sm mb-3">Latest global assignment result</h3>
+          <div className="overflow-x-auto">
+            <table className="table-base">
+              <thead><tr><th>Donation</th><th>Recipient</th><th>kg</th><th>Score</th><th>Distance (est.)</th><th>Reasons</th></tr></thead>
+              <tbody>
+                {globalResult.map((a, i) => (
+                  <tr key={i}>
+                    <td>#{a.donation_id} {a.donation}</td><td>{a.recipient}</td>
+                    <td>{a.quantity_kg}</td><td>{a.score}</td><td>{a.distance_km} km</td>
+                    <td className="text-xs text-neutral-500">{a.reasons.join("; ") || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

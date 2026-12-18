@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { del, get, post, type Donation } from "../api";
+import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
+
+const CATEGORIES = ["produce", "bakery", "dairy", "prepared_meals", "packaged", "frozen"];
+
+const STATUS_TONE: Record<string, string> = {
+  available: "bg-emerald-100 text-emerald-700",
+  partially_matched: "bg-amber-100 text-amber-700",
+  fully_matched: "bg-sky-100 text-sky-700",
+  flagged: "bg-red-100 text-red-700",
+};
+
+export default function Surplus() {
+  const { data, error, loading, reload } = useFetch<Donation[]>(() => get("/donations"));
+  const [form, setForm] = useState({ title: "", category: "produce", quantity_kg: 5, expires_in_hours: 24, needs_cold_chain: false });
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  async function submit() {
+    setBusy(true); setFormError(null);
+    try {
+      await post("/donations", form);
+      setForm({ ...form, title: "" });
+      reload();
+    } catch (e: any) { setFormError(e.message); }
+    setBusy(false);
+  }
+
+  async function remove(id: number) {
+    setBusy(true); setFormError(null);
+    try { await del(`/donations/${id}`); reload(); }
+    catch (e: any) { setFormError(e.message); }
+    setBusy(false);
+  }
+
+  return (
+    <div className="p-8 max-w-6xl">
+      <PageHeader title="Surplus Food Management" subtitle="Register surplus and track its journey through the rescue pipeline." />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="card p-5 space-y-3">
+          <h3 className="font-semibold text-sm">Register new surplus</h3>
+          <input className="input" placeholder="Title, e.g. Vegetable crates"
+            value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <select className="input" value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace("_", " ")}</option>)}
+          </select>
+          <div className="flex gap-2">
+            <label className="text-xs text-neutral-500 w-24 self-center">Quantity (kg)</label>
+            <input className="input" type="number" min={0.1} max={2000} step={0.1}
+              value={form.quantity_kg}
+              onChange={(e) => setForm({ ...form, quantity_kg: Number(e.target.value) })} />
+          </div>
+          <div className="flex gap-2">
+            <label className="text-xs text-neutral-500 w-24 self-center">Expires in (h)</label>
+            <input className="input" type="number" min={0.5} max={336} step={0.5}
+              value={form.expires_in_hours}
+              onChange={(e) => setForm({ ...form, expires_in_hours: Number(e.target.value) })} />
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.needs_cold_chain}
+              onChange={(e) => setForm({ ...form, needs_cold_chain: e.target.checked })} />
+            Needs cold chain ❄️
+          </label>
+          {formError && <p className="text-xs text-red-600">{formError}</p>}
+          <button className="btn w-full justify-center" disabled={busy || !form.title} onClick={submit}>
+            {busy ? "Saving…" : "Register surplus"}
+          </button>
+        </div>
+
+        <div className="lg:col-span-2">
+          {loading ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} />
+            : !data?.length ? <Empty text="No donations registered yet." /> : (
+            <div className="card overflow-x-auto">
+              <table className="table-base">
+                <thead>
+                  <tr><th>Item</th><th>Donor</th><th>Category</th><th>Remaining</th><th>Expires</th><th>Status</th><th /></tr>
+                </thead>
+                <tbody>
+                  {data.map((d) => {
+                    const hrs = ((new Date(d.expires_at + "Z").getTime() - Date.now()) / 3600000);
+                    return (
+                      <tr key={d.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                        <td className="font-medium">{d.title}</td>
+                        <td className="text-neutral-500">{d.donor?.name ?? "—"}</td>
+                        <td>{d.category.replace("_", " ")}{d.needs_cold_chain && " ❄️"}</td>
+                        <td>{d.remaining_kg} / {d.quantity_kg} kg</td>
+                        <td>
+                          <span className={hrs < 2 ? "text-red-600 font-semibold" : hrs < 6 ? "text-amber-600" : "text-neutral-500"}>
+                            {hrs > 0 ? `${Math.round(hrs)} h left` : "expired"}
+                          </span>
+                        </td>
+                        <td><span className={`badge ${STATUS_TONE[d.status] ?? "bg-neutral-100 text-neutral-600"}`}>{d.status}</span></td>
+                        <td>
+                          <button className="text-xs text-red-500 hover:underline disabled:opacity-40"
+                            disabled={busy} onClick={() => remove(d.id)}>delete</button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

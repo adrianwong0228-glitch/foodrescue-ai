@@ -102,3 +102,31 @@
 - No external LLM calls — fully offline and deterministic
 - 7 new tests (total 52 passing), including live-number-match and
   no-hallucinated-agency-claims checks
+
+## Milestone 8 — 2026-12-18
+
+**Frontend, docs, demo materials**
+
+- React 19 + TypeScript + Tailwind v4 SPA: Landing, Dashboard, Surplus,
+  Recipients, Predictions, Matching, Routing, What-If, Impact, Assistant
+  (10 pages), light/dark mode, loading/empty/error states throughout
+- Matching UI: ranked recommendations with factor bars, reasons, constraints,
+  safety flags; accept + manual-review buttons wired to API
+- Predictions UI: baseline-vs-GB metric cards, history/forecast area chart,
+  per-donor forecast table, model-generated recommendations
+- Routing UI: capacity input, per-vehicle stop list, naive-vs-optimised KPIs,
+  straight-line estimate disclosure
+- What-If UI: four scenario levers, baseline/simulated KPI comparison,
+  allocation tables; explicit "recomputed live" note
+- Assistant UI: chat with source citations; only-grounded-answers disclaimer
+- Docs: architecture.md, algorithms.md, 3-minute demo script
+- 52 backend tests passing at commit time
+
+**Known issues**
+- GUI browser-automation session could not exercise POST-button flows
+  (Surplus create / Matching accept / What-If simulate): clicks register no
+  network request and show no error, while GET buttons and the Assistant POST
+  work in the same environment. Backend POST endpoints are verified working
+  via curl/pytest. Suspected in-app-browser automation quirk vs React 19
+  synthetic events; needs a manual human-browser pass before recording the
+  demo video.

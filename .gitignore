@@ -6,3 +6,4 @@ foodrescue.db
 node_modules/
 dist/
 .pytest_cache/
+.env
