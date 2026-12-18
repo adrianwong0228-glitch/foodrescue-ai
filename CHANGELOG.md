@@ -76,3 +76,16 @@
 - POST /api/routing/optimize with configurable capacity; 6 new tests
   (total 37 passing): empty state, capacity splitting, urgency-first,
   2-opt monotonicity, invalid input
+
+## Milestone 6 — 2026-12-18
+
+**What-If simulator**
+
+- POST /api/whatif/simulate with four scenario levers: deactivate a recipient,
+  multiply surplus, multiply demand, reduce storage capacity
+- Both baseline AND simulated results are recomputed live with the real
+  matching engine on in-memory copies — nothing hardcoded, database untouched
+- Returns baseline vs simulated allocations, avg score, rescued kg delta
+  (absolute and %) plus explicit methodology note
+- No-op scenario and unknown recipient rejected with 422/404
+- 8 new tests (total 45 passing), including database-immutability check
