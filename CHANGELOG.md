@@ -173,3 +173,24 @@
 - /api/demo/reset gated by DEMO_MODE env (403 otherwise, tested)
 - Synthetic-data labelling strengthened across README, UI, docs, demo script
 - Regression: 68 pytest + 10/10 Playwright e2e + clean production build
+
+## v1.2 Submission Prep — 2026-12-18
+
+**Benchmark statistics audit (requested) — found & fixed a fairness bug**
+- Greedy baseline had allocated only ONE 0.5 kg lot per donation-recipient
+  pair (single pass), artificially handicapping it; fixed to multi-pass
+  allocation until constraints block. All 68 tests still pass.
+- Honest 32-scenario results: aggregate 838.3 → 848.2 kg (+1.2%), solver
+  better in 11/32, ties 21/32, greedy wins 0/32, score delta +5.8,
+  32/32 proven optimal. "+446%/+151%" RETRACTED as artefacts of the unfair
+  baseline; all docs/UI/Devpost copy use only post-fix numbers.
+- Zero-baseline convention audited: no zero-greedy scenarios in the seed set;
+  +100% cap documented; aggregate-kg statistic added as the robust primary.
+
+**Submission package**
+- README rewritten (disclaimer, benchmark table, limitations, honest audit note)
+- docs/deployment.md (Render + Vercel free tier, VITE_API_URL support added)
+- docs/devpost.md (full English submission copy, all sections)
+- docs/demo_script.md rewritten around honest numbers + plan execution
+- docs/SUBMISSION_CHECKLIST.md (final gates before push/submit)
+- Sensitive-data scan clean; API base URL made deployment-configurable

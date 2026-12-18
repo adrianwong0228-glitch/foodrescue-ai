@@ -1,88 +1,102 @@
-# FoodRescue AI — 3-Minute Demo Script
+# FoodRescue AI — 3-Minute Demo Script (v1.1, honest numbers)
 
-> Everything shown runs on synthetic demo data for the fictional city of
-> "Fairview". Say this explicitly once at the start — it pre-empts the "is
-> this real data?" question and shows integrity.
+> Framing rule for the whole video: open by saying the data is synthetic and
+> close the same way. Never present improvement figures as real-world results.
 
-## 0:00–0:20 — Hook & problem
-
-"The average supermarket throws away food every single day while food banks
-turn people away. The bottleneck isn't goodwill — it's logistics: who has
-surplus, who needs it, and how do you get it there before it spoils?
-FoodRescue AI tackles exactly that, in the Rethinking Waste theme."
-
-## 0:20–0:50 — Prediction (technical credibility)
-
-Open **AI Predictions**.
-- "We trained a gradient-boosted model on twelve weeks of surplus history
-  from seven donors. It's evaluated on a chronological hold-out — no leakage —
-  and we always show the baseline next to it: MAE drops from 8.9 kilograms to
-  1.8. That's honest, measured model value."
-- Point at the history-vs-forecast chart and the recommendation card:
-  "next week's peak is ~417 kg, so the platform schedules extra recipient
-  outreach in advance — prevention, not cleanup."
-
-## 0:50–1:30 — Explainable matching
-
-Open **Matching**, select a donation.
-- "Every recommendation is explainable. Here: score 61 — the factors are
-  shown: category need 100, distance 90, capacity 6. Reasons, constraints,
-  and distance are all visible."
-- Click **Accept** — show the donation's remaining kg drop.
-- Safety story: pick a ❄️ donation for a non-cold recipient — "cold-chain
-  mismatch is a hard constraint. The system flags it for manual review and
-  refuses to auto-approve. AI recommends; humans approve anything risky."
-- Click **Run global assignment** — "one click matches all open surplus
-  across the city, splitting lots between recipients, never exceeding demand
-  or storage."
-- Click **Greedy vs Solver** — "same inputs, same hard constraints, two
-  engines. On synthetic scenarios the solver averages +446% more rescued kg
-  (median +189%); worst case is a tie — it never does worse. When the solver
-  proves optimality we say exactly that: optimal for this objective function,
-  not maximum possible rescue." All figures are on synthetic demo data.
-- Click **Execute optimiser plan** — "committing the plan re-validates every
-  constraint at execution time: capacity, demand, expiry, cold chain,
-  duplicates. Anything unsafe is skipped with a reason — humans stay in the
-  loop."
-
-## 1:30–2:05 — Routing
-
-Open **Routes**, press **Optimise**.
-- "Accepted assignments become vehicle routes. Capacity-limited, urgent
-  stops first — anything expiring within two hours goes to the front."
-- "Optimised versus naive: we saved X kilometres on this run. We're honest
-  about distance: it's a straight-line estimate; road distance needs a
-  routing service."
-
-## 2:05–2:40 — What-If simulator
-
-Open **What-If**.
-- "What if a shelter goes offline? What if a supermarket surplus spike hits?"
-  Deactivate the largest recipient, run it.
-- "Both baseline and scenario are recomputed live by the real matching engine
-  — nothing is hardcoded, the database is never touched. Rescued food drops
-  by Y kilograms; that's the resilience answer before the disruption
-  actually happens."
-
-## 2:40–3:00 — Impact & assistant, close
-
-Open **Impact** briefly: "kg rescued, meals and CO₂e — all labelled as
-estimates with disclosed conversion factors; we never fake provenance."
-
-Open **Assistant**: ask "how much food has been rescued?" — "the assistant
-answers only from live data and refuses to invent numbers."
-
-Close: "FoodRescue AI — predict waste before it happens, match it
-explainably, route it efficiently, and stress-test the whole system. Built
-with FastAPI, scikit-learn and React, fully open-source, zero paid APIs.
-Every number you saw came from synthetic demo data with disclosed
-assumptions. Thank you."
+**Recording setup:** fresh DB (`python seed.py`), both servers running,
+1280×720, light mode, browser zoom 100%. Pre-run "Run global assignment" once
+so the Matching page has data.
 
 ---
 
-### Recording notes
-- 1280×720, dark mode off, seed a fresh DB first (`python seed.py` after
-  deleting foodrescue.db) so numbers look clean.
-- Pre-accept 2–3 donations before recording the routing segment so the map
-  has data.
-- Keep cursor movements slow; each page transition ≤2 s.
+## 0:00–0:20 — Hook
+
+> "Every day, restaurants throw away edible food while food banks turn people
+> away. The bottleneck isn't goodwill — it's logistics. FoodRescue AI is the
+> operations layer for food rescue: it predicts surplus, matches it
+> explainably, moves it efficiently — and stress-tests the whole system.
+> Everything you'll see runs on synthetic demo data for a fictional city —
+> by design, so every number is reproducible."
+
+**Screen:** Landing page → Dashboard.
+
+## 0:20–0:45 — Predict
+
+**Screen:** AI Predictions.
+
+> "First, prediction. A gradient-boosted model forecasts each donor's weekly
+> surplus. We evaluate it on a chronological hold-out — the model never sees
+> the test weeks — and we always show the mean baseline next to it. The chart
+> shows twelve weeks of history and four weeks of forecast, so outreach can
+> be scheduled before the waste happens. Prevention, not cleanup."
+
+## 0:45–1:20 — Explainable matching
+
+**Screen:** Matching. Select a donation.
+
+> "Matching is explainable by construction. Every recommendation shows its
+> five-factor breakdown — quantity, category, distance, shelf life, capacity —
+> plus reasons and constraints. Watch the safety design: this donation needs
+> cold chain, this recipient has none — it's flagged and can't be
+> auto-approved. AI recommends; humans approve anything risky."
+
+Click **Accept** with a quantity; show the remaining-kg update.
+
+## 1:20–1:55 — Solver comparison & plan execution
+
+**Screen:** Matching → **Greedy vs Solver** button.
+
+> "Now the core question: does global optimisation actually beat a greedy
+> baseline — fairly? Both engines get identical inputs and hard constraints,
+> and we score them with the same metric. Across 32 synthetic scenarios the
+> solver is proven optimal in every one, rescues slightly more food — 1.2%
+> total — and consistently picks higher-quality, more urgent-aware plans:
+> almost 6 score points better. And it never loses. When the solver proves
+> optimality, we say exactly what that means: optimal for this objective
+> function, not maximum possible rescue."
+
+Click **Execute optimiser plan**.
+
+> "Executing the plan re-validates every constraint at the moment of truth —
+> capacity, demand, expiry, cold chain, duplicates. Anything unsafe is skipped
+> with a reason, visible right here."
+
+## 1:55–2:25 — What-If
+
+**Screen:** What-If. Deactivate the largest recipient; run.
+
+> "What if a shelter goes offline? What if a surplus spike hits? Both the
+> baseline and the scenario are recomputed live by the real matching engine —
+> nothing is hardcoded, and the database is provably untouched. You see the
+> rescued-kg delta instantly: that's resilience planning before disruption."
+
+## 2:25–2:45 — Impact & grounded assistant
+
+**Screen:** Impact → Assistant.
+
+> "Impact analytics report rescued kilograms, meals and CO₂e — with the
+> conversion factors disclosed as demo assumptions, right on the page. And
+> the assistant answers only from live data."
+
+Type: "how much food has been rescued?" — show the sourced answer.
+
+## 2:45–3:00 — Close
+
+> "FoodRescue AI: predict, match, route, simulate — with safety as a hard
+> constraint and honesty as a design principle. FastAPI, scikit-learn, HiGHS
+> and React; 68 automated tests; zero paid APIs. Synthetic data, disclosed
+> assumptions, reproducible numbers. Thank you."
+
+---
+
+### Shot list
+1. Landing → Dashboard (3s pan)
+2. Predictions page (hold 4s on metrics)
+3. Matching recommendation breakdown (zoom factor bars)
+4. Cold-chain flag demo
+5. Accept with quantity
+6. Greedy vs Solver table + proven-optimal badge
+7. Plan execution with skip reasons
+8. What-If before/after KPIs
+9. Assistant sourced answer
+10. Impact disclosure panel

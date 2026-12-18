@@ -1,4 +1,5 @@
-export const API = "http://127.0.0.1:8000/api";
+// API base URL: override with VITE_API_URL when deploying (see docs/deployment.md)
+export const API = (import.meta.env?.VITE_API_URL as string | undefined) ?? "http://127.0.0.1:8000/api";
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
