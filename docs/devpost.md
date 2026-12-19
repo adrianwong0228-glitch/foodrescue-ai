@@ -22,6 +22,8 @@ FoodRescue AI is a full food-rescue operations platform:
 - **Executes plans safely**: committing an optimiser plan re-validates every constraint at execution time and skips anything unsafe with an explicit reason.
 - **Routes** pickups with capacity-limited vehicle routing (nearest-neighbour + 2-opt), urgent stops first, with before/after distance comparison.
 - **Simulates disruptions** — deactivate a shelter, spike surplus, cut storage — and both baseline and scenario are recomputed live by the real engine, never hardcoded.
+- **Visualises the network** — an interactive OpenStreetMap view of donor surplus (size-coded, urgency-flagged), recipient capacity and allocated routes (straight-line estimates, clearly labelled).
+- **Separates allocated from delivered** — impact analytics distinguish committed food from confirmed deliveries, with allocation rate, unmet demand, recipient coverage and per-category breakdown.
 - **Explains itself**: an assistant that answers only from live application data, cites its sources, and refuses to invent statistics.
 
 Food safety is a hard constraint, not a score component: cold-chain mismatches and critically short shelf life are flagged for human review and can never be auto-approved.
@@ -36,6 +38,7 @@ Food safety is a hard constraint, not a score component: cold-chain mismatches a
 ## Challenges we ran into
 - **Auditing our own headline number.** Our first benchmark claimed the solver rescued "+446% more food" than greedy. While preparing this submission we audited the statistic and found the *baseline was broken*: the greedy engine allocated only one 0.5 kg lot per donation-recipient pair, artificially handicapping it. We fixed the baseline to multi-pass allocation and re-ran everything. The honest result: **+1.2% total rescued kg, +5.8 points match quality, solver proven optimal in 32/32 scenarios, and it never loses to greedy**. We retracted every inflated figure and shipped the corrected numbers.
 - **Fair comparison methodology.** Both engines now receive deep-copied identical inputs and are scored by the same post-hoc metrics — and "optimal" is stated only as optimality of the objective function, never as "maximum possible rescue".
+- **Fixing a silent production styling failure.** The first deployment shipped a pale-grey unstyled page: the Tailwind Vite plugin was installed but never registered, so utility classes were silently missing from the production build. A config audit plus live screenshot verification caught it before judges did.
 - **Trusting the frontend.** An automation-tooling quirk made POST buttons look broken. We built an instrumented Playwright suite that logs every request, response and database row, proving the app worked and isolating the tooling issue — no guessing.
 - **Honest metrics under a small dataset.** With 12 weeks of synthetic history, the GB model could overfit; the chronological split and baseline comparison keep the claim measurable.
 
