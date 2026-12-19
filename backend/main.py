@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import management, matching, impact, prediction, routing, whatif, assistant, optimisation, demo, plan
+from routers import management, matching, impact, prediction, routing, whatif, assistant, optimisation, demo, plan, map
 import seed as seed_module
 
 app = FastAPI(title="FoodRescue AI", version="0.1.0")
@@ -22,6 +22,7 @@ app.include_router(assistant.router)
 app.include_router(optimisation.router)
 app.include_router(demo.router)
 app.include_router(plan.router)
+app.include_router(map.router)
 
 
 @app.on_event("startup")

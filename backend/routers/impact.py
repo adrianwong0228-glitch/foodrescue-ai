@@ -66,6 +66,89 @@ def summary(db: Session = Depends(get_db)):
     }
 
 
+@router.get("/analytics")
+def analytics(db: Session = Depends(get_db)):
+    """v1.4 advanced allocation analytics.
+
+    Terminology (strictly enforced):
+    - allocated_kg  : accepted assignments (food committed to a recipient)
+    - delivered_kg  : assignments marked completed (confirmed delivered)
+    - meals/CO2e    : ESTIMATES computed from delivered-or-allocated per the
+                      disclosed factors; always labelled as estimates.
+    """
+    donations = db.query(Donation).all()
+    assigns = db.query(Assignment).filter(
+        Assignment.status.in_(["accepted", "completed"])).all()
+    recipients = db.query(Organization).filter(Organization.role == "recipient").all()
+
+    total_surplus = round(sum(d.quantity_kg for d in donations), 1)
+    open_surplus = round(sum(d.remaining_kg for d in donations), 1)
+    allocated_kg = round(sum(a.quantity_kg for a in assigns), 1)
+    delivered_kg = round(sum(a.quantity_kg for a in assigns if a.status == "completed"), 1)
+
+    # category breakdown: allocated vs unallocated
+    cat_alloc: dict[str, float] = {}
+    cat_open: dict[str, float] = {}
+    for d in donations:
+        cat_open[d.category] = round(cat_open.get(d.category, 0) + d.remaining_kg, 1)
+    for a in assigns:
+        d = db.get(Donation, a.donation_id)
+        if d:
+            cat_alloc[d.category] = round(cat_alloc.get(d.category, 0) + a.quantity_kg, 1)
+    categories = sorted(set(cat_alloc) | set(cat_open))
+    category_breakdown = [{
+        "category": c,
+        "allocated_kg": cat_alloc.get(c, 0.0),
+        "unallocated_kg": cat_open.get(c, 0.0),
+    } for c in categories]
+
+    # per-recipient distribution + coverage
+    per_recipient = []
+    recipients_with_alloc = 0
+    total_demand = 0.0
+    unmet_demand = 0.0
+    for r in recipients:
+        alloc = round(sum(a.quantity_kg for a in assigns if a.recipient_id == r.id), 1)
+        daily_demand = round(max(r.demand_kg_week / 7, 1.0), 1)
+        # weekly framing: demand measured weekly, allocation is current batch
+        weekly_alloc = round(alloc, 1)
+        unmet = round(max(r.demand_kg_week - weekly_alloc, 0), 1)
+        total_demand += r.demand_kg_week
+        unmet_demand += unmet
+        if alloc > 0:
+            recipients_with_alloc += 1
+        per_recipient.append({
+            "recipient_id": r.id, "name": r.name,
+            "allocated_kg": alloc,
+            "weekly_demand_kg": r.demand_kg_week,
+            "unmet_demand_kg": unmet,
+            "coverage_pct": round(min(weekly_alloc / r.demand_kg_week * 100, 100), 1)
+            if r.demand_kg_week else 0.0,
+            "storage_free_kg": round(r.storage_capacity_kg - r.storage_used_kg, 1),
+        })
+    per_recipient.sort(key=lambda x: -x["allocated_kg"])
+
+    allocation_rate = round(allocated_kg / total_surplus * 100, 1) if total_surplus else 0.0
+
+    return {
+        "allocated_kg": allocated_kg,
+        "delivered_kg": delivered_kg,
+        "note_delivered": "delivered_kg counts only assignments marked completed — allocated food is not yet delivered food",
+        "total_surplus_kg": total_surplus,
+        "unallocated_surplus_kg": open_surplus,
+        "allocation_rate_pct": allocation_rate,
+        "recipient_coverage_pct": round(recipients_with_alloc / len(recipients) * 100, 1) if recipients else 0.0,
+        "recipients_with_allocations": recipients_with_alloc,
+        "total_weekly_demand_kg": round(total_demand, 1),
+        "unmet_demand_kg": round(unmet_demand, 1),
+        "avg_match_quality": round(sum(a.match_score for a in assigns) / len(assigns), 1) if assigns else 0.0,
+        "category_breakdown": category_breakdown,
+        "per_recipient": per_recipient,
+        "disclaimer": ("allocated ≠ delivered; meals and CO2e are estimates using "
+                       "the factors in /api/impact/factors; all data is synthetic"),
+    }
+
+
 @router.get("/trends")
 def trends(db: Session = Depends(get_db)):
     """Weekly rescued-kg trend from assignment timestamps."""

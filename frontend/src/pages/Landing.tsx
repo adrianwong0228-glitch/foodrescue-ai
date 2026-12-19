@@ -55,9 +55,11 @@ export default function Landing() {
             Good food deserves a&nbsp;<span className="text-gold">second chance.</span>
           </h1>
           <p className="mt-6 text-charcoal-soft dark:text-sage/85 text-lg leading-relaxed max-w-lg">
-            FoodRescue AI predicts restaurant and supermarket surplus, matches it
-            to charities with explainable scoring, and moves it efficiently —
-            turning would-be waste into meals.
+            Built for food rescue coordinators, NGOs, food banks and
+            community redistribution networks. FoodRescue AI predicts
+            surplus, matches it to partner organisations with explainable
+            scoring, and moves it efficiently — turning would-be waste
+            into meals.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link to="/dashboard" className="btn text-base px-7 py-3.5">
@@ -88,7 +90,8 @@ export default function Landing() {
       {/* process */}
       <section id="process" className="bg-forest text-cream py-20">
         <div className="max-w-6xl mx-auto px-6">
-          <h2 className="font-display text-4xl font-bold">From surplus to rescued, in four steps.</h2>
+          <h2 className="font-display text-4xl font-bold">Your rescue network, coordinated in four steps.</h2>
+          <p className="text-sage/85 mt-3 max-w-2xl">Whether you coordinate a food bank's daily intake or an NGO's city-wide redistribution, the platform handles prediction, matching and logistics so your team can focus on people.</p>
           <div className="mt-12 grid md:grid-cols-4 gap-8">
             {STEPS.map((s) => (
               <div key={s.n}>
@@ -132,7 +135,7 @@ export default function Landing() {
       <section className="max-w-6xl mx-auto px-6 pb-24">
         <div className="card p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <p className="badge bg-gold/20 text-gold-deep dark:text-gold w-fit">Explainable by design</p>
+            <p className="badge bg-gold/20 text-gold-deep dark:text-gold w-fit">Built for coordinators, NGOs and food banks</p>
             <h2 className="font-display text-3xl font-bold text-forest dark:text-cream mt-4">
               No black-box matching.
             </h2>

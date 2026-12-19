@@ -44,12 +44,22 @@ def recommend(donation_id: int, db: Session = Depends(get_db)):
                 "flags": item["flags"],
                 "distance_km": item["distance_km"],
                 "manual_review_required": bool(item["flags"]),
+                "summary": item.get("summary", ""),
             })
         out.append(entry)
+    # alternatives: other feasible (unflagged, capacity-free) recommendations
+    feasible = [x for x in out
+                if x.get("recipient", {}).get("id") != out[0]["recipient"]["id"]
+                and not x.get("manual_review_required") and not x.get("unmatched_reason")] if out else []
+    alternatives = [
+        {"recipient": a["recipient"], "score": a["score"], "distance_km": a.get("distance_km")}
+        for a in feasible[:2]
+    ]
     return {"donation": {"id": d.id, "title": d.title, "category": d.category,
                          "remaining_kg": d.remaining_kg,
                          "needs_cold_chain": d.needs_cold_chain},
-            "recommendations": out}
+            "recommendations": out,
+            "alternatives": alternatives}
 
 
 @router.post("/accept")

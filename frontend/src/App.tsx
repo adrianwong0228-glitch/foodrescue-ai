@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Carrot, Building2, TrendingUp, Handshake, Truck,
-  FlaskConical, Globe2, MessageSquareText,
+  FlaskConical, Globe2, MessageSquareText, Map as MapIcon,
 } from "lucide-react";
 import { post } from "./api";
 import Landing from "./pages/Landing";
@@ -15,6 +15,7 @@ import Routing from "./pages/Routing";
 import WhatIf from "./pages/WhatIf";
 import Impact from "./pages/Impact";
 import Assistant from "./pages/Assistant";
+import NetworkMap from "./pages/NetworkMap";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -23,6 +24,7 @@ const NAV = [
   { to: "/predictions", label: "AI Predictions", icon: TrendingUp },
   { to: "/matching", label: "Matching", icon: Handshake },
   { to: "/routing", label: "Routes", icon: Truck },
+  { to: "/map", label: "Network Map", icon: MapIcon },
   { to: "/whatif", label: "What-If", icon: FlaskConical },
   { to: "/impact", label: "Impact", icon: Globe2 },
   { to: "/assistant", label: "AI Assistant", icon: MessageSquareText },
@@ -119,6 +121,7 @@ export default function App() {
               <Route path="/predictions" element={<Predictions />} />
               <Route path="/matching" element={<Matching />} />
               <Route path="/routing" element={<Routing />} />
+              <Route path="/map" element={<NetworkMap />} />
               <Route path="/whatif" element={<WhatIf />} />
               <Route path="/impact" element={<Impact />} />
               <Route path="/assistant" element={<Assistant />} />

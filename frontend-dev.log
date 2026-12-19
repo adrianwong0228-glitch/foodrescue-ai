@@ -1,0 +1,15 @@
+
+> frontend@0.0.0 dev
+> vite --port 5180
+
+[31merror when starting dev server:
+  Plugin: [35mvite:command-lock[31m
+  Error: Found another Vite dev process for this project at http://localhost:5180/ (PID 21648).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///C:/Users/user/.ilmucode/workspace/default/foodrescue-ai/frontend/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///C:/Users/user/.ilmucode/workspace/default/foodrescue-ai/frontend/node_modules/vite/dist/node/cl[2m11:10:03 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/Impact.tsx[22m
+[2m11:10:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/Impact.tsx[22m
+[2m11:12:15 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m11:13:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m11:13:08 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/index.css[22m
+[2m11:15:25 pm[22m [36m[1m[vite][22m[39

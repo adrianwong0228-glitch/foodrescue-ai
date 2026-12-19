@@ -127,6 +127,30 @@ def score_pair(donation, recipient, need_cats: set[str], free_kg: float) -> dict
             "flags": safety_flags(donation, recipient)}
 
 
+def summarize(donation, r, rec: dict) -> str:
+    """Template-based natural-language summary built ONLY from computed
+    factor values and flags — no invented statistics."""
+    s = rec["score"]
+    km = rec["distance_km"]
+    hours = hours_left(donation.expires_at)
+    parts = []
+    if s >= 75:
+        parts.append(f"Strong match ({s:.0f}/100)")
+    elif s >= 50:
+        parts.append(f"Reasonable match ({s:.0f}/100)")
+    else:
+        parts.append(f"Weak match ({s:.0f}/100)")
+    need = "needs" if donation.category in {n.category for n in rec.get("_needs", [])} else None
+    parts.append(f"the {r.org_type} is {km:.1f} km away")
+    if donation.needs_cold_chain and r.cold_chain:
+        parts.append("cold chain is available")
+    if hours < 6:
+        parts.append(f"the donation expires in under {max(int(hours), 1)} h, so timely pickup matters")
+    if rec.get("flags"):
+        parts.append("manual review is required before this can proceed")
+    return ". ".join(parts) + "."
+
+
 def rank_recipients(donation, recipients, needs_by_recipient, db) -> list[dict]:
     """Per-donation ranked recommendations with explanations."""
     results = []
@@ -141,6 +165,9 @@ def rank_recipients(donation, recipients, needs_by_recipient, db) -> list[dict]:
             continue
         need_cats = {n.category for n in needs_by_recipient.get(r.id, [])}
         s = score_pair(donation, r, need_cats, free)
+        s["_needs"] = needs_by_recipient.get(r.id, [])
+        s["org_type"] = r.org_type
+        s["summary"] = summarize(donation, r, s)
         results.append({"recipient": r, **s})
     results.sort(key=lambda x: x["score"], reverse=True)
     return results

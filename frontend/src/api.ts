@@ -52,6 +52,12 @@ export interface Recommendation {
   factors?: Record<string, number>;
   reasons?: string[]; constraints?: string[]; flags?: string[];
   distance_km?: number; manual_review_required?: boolean;
+  summary?: string;
+}
+
+export interface Alternative {
+  recipient: { id: number; name: string; org_type: string; lat: number; lng: number; cold_chain: boolean };
+  score: number; distance_km?: number;
 }
 
 export interface Assignment {
