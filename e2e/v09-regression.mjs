@@ -40,7 +40,7 @@ await page.waitForTimeout(3000);
 results.t3_execute = await page.getByText(/executed \d+ pairs/).isVisible().catch(() => false);
 
 // T4: demo reset from sidebar
-await page.getByRole("button", { name: /Demo reset/ }).click();
+await page.getByRole("button", { name: /Reset demo data/ }).click();
 // button flips to "Resetting…" then "✅ Reset done" before reload; poll for either
 let seen = false;
 for (let i = 0; i < 20; i++) {

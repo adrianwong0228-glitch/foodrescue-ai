@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult, type ExecuteResult } from "../api";
+import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult, type ExecuteResult, type Alternative } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
 
 const CAT_IMG: Record<string, string> = {
@@ -32,6 +32,7 @@ export default function Matching() {
   const { data: donations, loading, error, reload } = useFetch<Donation[]>(() => get("/donations"));
   const [sel, setSel] = useState<number | null>(null);
   const [recs, setRecs] = useState<Recommendation[] | null>(null);
+  const [alternatives, setAlternatives] = useState<Alternative[] | null>(null);
   const [recsLoading, setRecsLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [globalResult, setGlobalResult] = useState<Allocation[] | null>(null);
@@ -47,8 +48,9 @@ export default function Matching() {
   async function recommend(id: number) {
     setSel(id); setRecsLoading(true); setMsg(null); setRecs(null);
     try {
-      const r = await get<{ recommendations: Recommendation[] }>(`/matching/recommend/${id}`);
+      const r = await get<{ recommendations: Recommendation[]; alternatives?: Alternative[] }>(`/matching/recommend/${id}`);
       setRecs(r.recommendations);
+      setAlternatives(r.alternatives ?? []);
     } catch (e: any) { setMsg(e.message); }
     setRecsLoading(false);
   }
@@ -183,6 +185,9 @@ export default function Matching() {
                       </div>
                     </div>
 
+                    {rec.summary && (
+                      <p className="text-sm text-charcoal-soft dark:text-sage/85 mt-2 leading-relaxed">{rec.summary}</p>
+                    )}
                     {rec.unmatched_reason && (
                       <p className="text-xs text-amber-600 mt-2">⚠️ {rec.unmatched_reason}</p>
                     )}
@@ -236,6 +241,20 @@ export default function Matching() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {alternatives && alternatives.length > 0 && (
+            <div className="card p-4 mt-3">
+              <p className="text-sm font-bold text-forest dark:text-cream">Other feasible recipients</p>
+              <p className="text-xs text-charcoal-soft/75 mb-2">Next-best unflagged recommendations if the top choice declines.</p>
+              <div className="flex flex-wrap gap-2">
+                {alternatives.map((a) => (
+                  <span key={a.recipient.id} className="badge bg-sage/25 text-forest dark:text-sage">
+                    {a.recipient.name} · {a.score}/100 · {a.distance_km} km
+                  </span>
+                ))}
+              </div>
             </div>
           )}
         </div>
