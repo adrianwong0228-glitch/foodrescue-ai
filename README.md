@@ -25,6 +25,8 @@ surplus food to charities and shelters before it spoils. It combines:
 | 🚚 **Route optimisation** | Nearest-neighbour + 2-opt vehicle routing, capacity-limited, urgent (<2 h expiry) stops first, before/after distance comparison |
 | 🧪 **What-If simulator** | Deactivate recipients, spike surplus, change demand/capacity — both baseline and scenario are recomputed live by the real engine; the DB is never mutated |
 | 💬 **Grounded AI assistant** | Answers only from live application data, cites its sources, explicitly refuses to invent statistics (no external LLM) |
+| 🗺️ **Network map** | Interactive OpenStreetMap view: donor surplus (size-coded, urgent-flagged), recipient capacity, and dashed straight-line estimated routes (clearly not road distance) |
+| 📊 **Allocation analytics** | Allocated vs **delivered** food strictly distinguished; allocation rate, unmet demand, recipient coverage and category breakdown — all live |
 | 🛡️ **Food safety first** | Cold-chain mismatches and <2 h shelf life are **hard constraints** — flagged for manual review, never auto-approved |
 
 ## Architecture
@@ -67,7 +69,7 @@ scores them with the same post-hoc metrics:
 
 | Suite | Count | Status |
 |---|---|---|
-| Backend pytest (unit + integration) | 68 | ✅ all passing |
+| Backend pytest (unit + integration) | 79 | ✅ all passing |
 | Playwright e2e (real Chromium) | 10 checks | ✅ all passing |
 | Fairness benchmark | 32 scenarios | ✅ 32/32 optimal |
 | Production build (`npm run build`) | — | ✅ clean |
@@ -113,6 +115,7 @@ Netlify (frontend), or a single Docker container serving both.
 - [docs/algorithms.md](docs/algorithms.md) — scoring, LP formulation, routing, benchmark methodology
 - [docs/test_report_v1.md](docs/test_report_v1.md) — full evidence report incl. audit corrections
 - [docs/demo_script.md](docs/demo_script.md) — 3-minute demo script
+- [docs/test_report_v1.md](docs/test_report_v1.md) — includes v1.4 addendum
 
 ## Known limitations
 
