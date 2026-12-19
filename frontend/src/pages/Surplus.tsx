@@ -91,7 +91,9 @@ export default function Surplus() {
                 </thead>
                 <tbody>
                   {data.map((d) => {
-                    const hrs = ((new Date(d.expires_at + "Z").getTime() - Date.now()) / 3600000);
+                    // backend returns ISO with Z (or without, in older rows) — normalise
+                    const iso = d.expires_at.endsWith("Z") ? d.expires_at : d.expires_at + "Z";
+                    const hrs = ((new Date(iso).getTime() - Date.now()) / 3600000);
                     return (
                       <tr key={d.id} className="hover:bg-cream dark:hover:bg-forest-soft/40/50">
                         <td className="font-medium">{d.title}</td>
