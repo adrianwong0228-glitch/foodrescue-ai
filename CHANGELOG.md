@@ -194,3 +194,26 @@
 - docs/demo_script.md rewritten around honest numbers + plan execution
 - docs/SUBMISSION_CHECKLIST.md (final gates before push/submit)
 - Sensitive-data scan clean; API base URL made deployment-configurable
+
+## v1.3 UI/UX Redesign — 2026-12-19 (final freeze)
+
+**Brand system** (frontend only — zero backend/algorithm changes)
+- Palette: Forest Green #163D2C / Sage #A3C585 / Warm Cream #F7F4EC /
+  Warm Gold #E0AA60 / Charcoal #202522; dark mode on Forest-deep #0E261B
+- Typography: Fraunces (display) + Plus Jakarta Sans (UI), self-hosted woff2
+- Photography: 8 Unsplash images (bakery/produce/dairy/prepared/frozen/
+  packaged + 2 hero), self-hosted in frontend/public/img with license record
+- Navigation: Lucide icons replace all emojis; Forest sidebar; landing page
+  uses a standalone top nav (sidebar only after entering the app)
+- Flagship Matching page: category thumbnails, Fraunces 4xl match scores,
+  gold factor bars for the top recommendation
+- Skeleton loaders, page fade transitions, hover states; no gradients, no
+  extra cards, no decorative text
+
+**Verification**
+- 68 pytest passing (backend untouched)
+- Live visual checks on https://foodrescue-ai-sigma.vercel.app: Landing
+  (desktop+mobile), Matching recommendations panel, Dashboard (light+dark),
+  Impact — all confirmed via browser screenshots
+- Known automation limitation unchanged: POST buttons unverifiable in the
+  automation browser; verified previously in real-Chromium e2e (10/10)
