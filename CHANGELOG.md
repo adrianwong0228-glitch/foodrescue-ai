@@ -217,3 +217,14 @@
   Impact — all confirmed via browser screenshots
 - Known automation limitation unchanged: POST buttons unverifiable in the
   automation browser; verified previously in real-Chromium e2e (10/10)
+
+## v1.3.1 Polish — 2026-12-19
+
+- Seed/demo-reset expiry now generated relative to seed time (6–72 h mix,
+  realistic fresh/urgent balance); real expiry logic in engines untouched
+- Fixed double-Z date parse in Surplus expiry column (backend returns ISO-Z;
+  "expired" was displayed for all rows)
+- Matching: gold score rings (SVG) with animated fill replace plain numbers
+- Landing: full-bleed hero, gold step lines, image zoom; card hover lift and
+  table row hover across the app
+- 68 pytest passing; live screenshots verified on Vercel
