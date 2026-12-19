@@ -44,9 +44,10 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* split hero */}
-      <section className="max-w-7xl mx-auto grid lg:grid-cols-2 min-h-[560px]">
-        <div className="px-6 lg:pl-12 py-16 flex flex-col justify-center">
+      {/* full-bleed hero */}
+      <section className="grid lg:grid-cols-2 min-h-[600px] max-lg:mt-16">
+        <div className="px-6 lg:pl-12 py-16 flex flex-col justify-center max-w-2xl">
+          <div className="step-line w-16 mb-6" />
           <p className="badge bg-sage/25 text-forest dark:text-sage mb-6 w-fit">
             Arbiter Hacks V1 — Rethinking Waste Track
           </p>
@@ -71,7 +72,7 @@ export default function Landing() {
             factors are disclosed demo assumptions.
           </p>
         </div>
-        <div className="relative min-h-[320px]">
+        <div className="relative min-h-[320px] img-zoom">
           <img src="/img/hero-vegetables.jpg" alt="Fresh market vegetables"
             className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-forest/20" />
@@ -90,7 +91,8 @@ export default function Landing() {
           <h2 className="font-display text-4xl font-bold">From surplus to rescued, in four steps.</h2>
           <div className="mt-12 grid md:grid-cols-4 gap-8">
             {STEPS.map((s) => (
-              <div key={s.n} className="border-t-2 border-gold pt-5">
+              <div key={s.n}>
+                <div className="step-line w-full mb-5" />
                 <p className="font-display text-gold text-sm font-bold tracking-widest">{s.n}</p>
                 <h3 className="font-display text-2xl font-semibold mt-2">{s.title}</h3>
                 <p className="text-sage/85 text-sm leading-relaxed mt-3">{s.text}</p>

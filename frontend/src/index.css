@@ -151,3 +151,34 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 .dark .factor-track { background: #234834; }
 .factor-fill { height: 100%; border-radius: 999px; background: var(--color-sage); transition: width 0.4s ease; }
 .factor-fill.gold { background: var(--color-gold); }
+
+
+/* score ring for match recommendations */
+.score-ring { position: relative; width: 84px; height: 84px; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring circle { fill: none; stroke-width: 7; }
+.score-ring .track { stroke: var(--color-cream-deep); }
+.dark .score-ring .track { stroke: #234834; }
+.score-ring .fill { stroke: var(--color-gold); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.score-ring .value {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+/* interactive cards lift subtly */
+.card { transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.card-hover:hover { border-color: var(--color-sage); box-shadow: 0 4px 14px rgba(22, 61, 44, 0.08); transform: translateY(-1px); }
+.dark .card-hover:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+
+/* table row hover */
+.table-base tbody tr { transition: background 0.12s ease; }
+.table-base tbody tr:hover { background: rgba(163, 197, 133, 0.10); }
+
+/* step number line grow on landing */
+.step-line { height: 2px; background: var(--color-gold); transform-origin: left; animation: growX 0.8s ease-out both; }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* img zoom helper */
+.img-zoom { overflow: hidden; }
+.img-zoom img { transition: transform 0.35s ease; }
+.img-zoom:hover img { transform: scale(1.04); }

@@ -165,11 +165,21 @@ export default function Matching() {
                         <p className="text-xs text-charcoal-soft/70">{rec.recipient.org_type}
                           {rec.distance_km !== undefined && ` · ${rec.distance_km} km (est.)`}</p>
                       </div>
-                      <div className="text-right">
-                        <p className={`text-xl font-bold ${blocked ? "text-charcoal-soft/70" : "text-forest"}`}>
-                          {rec.unmatched_reason ? "—" : rec.score}
-                        </p>
-                        <p className="text-[10px] text-charcoal-soft/70">match score / 100</p>
+                      <div className="score-ring shrink-0">
+                        <svg width="84" height="84">
+                          <circle className="track" cx="42" cy="42" r="36" />
+                          {!blocked && (
+                            <circle className="fill" cx="42" cy="42" r="36"
+                              strokeDasharray={`${2 * Math.PI * 36}`}
+                              strokeDashoffset={`${2 * Math.PI * 36 * (1 - rec.score / 100)}`} />
+                          )}
+                        </svg>
+                        <div className="value">
+                          <span className={`kpi-value text-2xl ${blocked ? "text-charcoal-soft/60" : "text-forest dark:text-gold"}`}>
+                            {rec.unmatched_reason ? "—" : rec.score}
+                          </span>
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-charcoal-soft/70">score</span>
+                        </div>
                       </div>
                     </div>
 
