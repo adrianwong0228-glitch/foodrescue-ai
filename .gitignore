@@ -10,3 +10,4 @@ dist/
 e2e/node_modules/
 e2e/package-lock.json
 uvicorn.log
+frontend-dev.log
