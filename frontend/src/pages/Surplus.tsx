@@ -5,7 +5,7 @@ import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui
 const CATEGORIES = ["produce", "bakery", "dairy", "prepared_meals", "packaged", "frozen"];
 
 const STATUS_TONE: Record<string, string> = {
-  available: "bg-emerald-100 text-emerald-700",
+  available: "bg-emerald-100 text-forest",
   partially_matched: "bg-amber-100 text-amber-700",
   fully_matched: "bg-sky-100 text-sky-700",
   flagged: "bg-red-100 text-red-700",
@@ -58,13 +58,13 @@ export default function Surplus() {
             {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace("_", " ")}</option>)}
           </select>
           <div className="flex gap-2">
-            <label className="text-xs text-neutral-500 w-24 self-center">Quantity (kg)</label>
+            <label className="text-xs text-charcoal-soft/85 w-24 self-center">Quantity (kg)</label>
             <input className="input" type="number" min={0.1} max={2000} step={0.1}
               value={form.quantity_kg}
               onChange={(e) => setForm({ ...form, quantity_kg: Number(e.target.value) })} />
           </div>
           <div className="flex gap-2">
-            <label className="text-xs text-neutral-500 w-24 self-center">Expires in (h)</label>
+            <label className="text-xs text-charcoal-soft/85 w-24 self-center">Expires in (h)</label>
             <input className="input" type="number" min={0.5} max={336} step={0.5}
               value={form.expires_in_hours}
               onChange={(e) => setForm({ ...form, expires_in_hours: Number(e.target.value) })} />
@@ -75,7 +75,7 @@ export default function Surplus() {
             Needs cold chain ❄️
           </label>
           {formError && <p className="text-xs text-red-600">{formError}</p>}
-          {success && <p className="text-xs text-emerald-600">{success}</p>}
+          {success && <p className="text-xs text-forest">{success}</p>}
           <button className="btn w-full justify-center" disabled={busy || !form.title} onClick={submit}>
             {busy ? "Saving…" : "Register surplus"}
           </button>
@@ -93,17 +93,17 @@ export default function Surplus() {
                   {data.map((d) => {
                     const hrs = ((new Date(d.expires_at + "Z").getTime() - Date.now()) / 3600000);
                     return (
-                      <tr key={d.id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                      <tr key={d.id} className="hover:bg-cream dark:hover:bg-forest-soft/40/50">
                         <td className="font-medium">{d.title}</td>
-                        <td className="text-neutral-500">{d.donor?.name ?? "—"}</td>
+                        <td className="text-charcoal-soft/85">{d.donor?.name ?? "—"}</td>
                         <td>{d.category.replace("_", " ")}{d.needs_cold_chain && " ❄️"}</td>
                         <td>{d.remaining_kg} / {d.quantity_kg} kg</td>
                         <td>
-                          <span className={hrs < 2 ? "text-red-600 font-semibold" : hrs < 6 ? "text-amber-600" : "text-neutral-500"}>
+                          <span className={hrs < 2 ? "text-red-600 font-semibold" : hrs < 6 ? "text-amber-600" : "text-charcoal-soft/85"}>
                             {hrs > 0 ? `${Math.round(hrs)} h left` : "expired"}
                           </span>
                         </td>
-                        <td><span className={`badge ${STATUS_TONE[d.status] ?? "bg-neutral-100 text-neutral-600"}`}>{d.status}</span></td>
+                        <td><span className={`badge ${STATUS_TONE[d.status] ?? "bg-cream-deep text-charcoal-soft"}`}>{d.status}</span></td>
                         <td>
                           <button className="text-xs text-red-500 hover:underline disabled:opacity-40"
                             disabled={busy} onClick={() => remove(d.id)}>delete</button>

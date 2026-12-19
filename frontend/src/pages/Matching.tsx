@@ -2,7 +2,13 @@ import { useState } from "react";
 import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult, type ExecuteResult } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
 
-function FactorBar({ factors }: { factors: Record<string, number> }) {
+const CAT_IMG: Record<string, string> = {
+  bakery: "/img/cat-bakery.jpg", produce: "/img/cat-produce.jpg",
+  dairy: "/img/cat-dairy.jpg", prepared_meals: "/img/cat-prepared.jpg",
+  frozen: "/img/cat-frozen.jpg", packaged: "/img/cat-packaged.jpg",
+};
+
+function FactorBar({ factors, gold = false }: { factors: Record<string, number>; gold?: boolean }) {
   const labels: Record<string, string> = {
     quantity: "Quantity", category: "Category", distance: "Distance",
     shelf_life: "Shelf life", capacity: "Capacity",
@@ -11,11 +17,11 @@ function FactorBar({ factors }: { factors: Record<string, number> }) {
     <div className="space-y-1 mt-2">
       {Object.entries(factors).map(([k, v]) => (
         <div key={k} className="flex items-center gap-2 text-xs">
-          <span className="w-20 text-neutral-500">{labels[k] ?? k}</span>
-          <div className="flex-1 h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${v * 100}%` }} />
+          <span className="w-20 text-charcoal-soft/85">{labels[k] ?? k}</span>
+          <div className="flex-1 h-1.5 bg-cream-deep dark:bg-forest-soft/40 rounded-full overflow-hidden">
+            <div className={`factor-fill ${gold ? "gold" : ""}`} style={{ width: `${v * 100}%` }} />
           </div>
-          <span className="w-8 text-right text-neutral-400">{Math.round(v * 100)}</span>
+          <span className="w-8 text-right text-charcoal-soft/70">{Math.round(v * 100)}</span>
         </div>
       ))}
     </div>
@@ -121,19 +127,21 @@ export default function Matching() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div>
-          <h3 className="text-sm font-semibold mb-3 text-neutral-500">Open donations</h3>
+          <h3 className="text-sm font-semibold mb-3 text-charcoal-soft/85">Open donations</h3>
           {loading ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} />
             : open.length === 0 ? <Empty text="No open donations." /> : (
             <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
               {open.map((d) => (
                 <button key={d.id} onClick={() => recommend(d.id)}
-                  className={`card p-3 w-full text-left text-sm transition-colors ${
-                    sel === d.id ? "border-emerald-500 ring-1 ring-emerald-500" : "hover:border-emerald-300"}`}>
-                  <p className="font-medium">{d.title}</p>
-                  <p className="text-xs text-neutral-400 mt-0.5">
-                    #{d.id} · {d.category.replace("_", " ")} · {d.remaining_kg} kg
-                    {d.needs_cold_chain && " ❄️"}
-                  </p>
+                  className={`card p-3 w-full text-left text-sm flex gap-3 items-center transition-colors ${
+                    sel === d.id ? "border-forest ring-1 ring-forest" : "hover:border-sage"}`}>
+                  <img src={CAT_IMG[d.category]} alt="" className="w-12 h-12 rounded-md object-cover shrink-0" />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-forest dark:text-cream">{d.title}</p>
+                    <p className="text-xs text-charcoal-soft/75 mt-0.5">
+                      #{d.id} · {d.remaining_kg} kg{d.needs_cold_chain && " · ❄️"}
+                    </p>
+                  </div>
                 </button>
               ))}
             </div>
@@ -141,8 +149,8 @@ export default function Matching() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="text-sm font-semibold mb-3 text-neutral-500">
-            Recommendations {sel !== null && <span className="text-emerald-600">for donation #{sel}</span>}
+          <h3 className="text-sm font-semibold mb-3 text-charcoal-soft/85">
+            Recommendations {sel !== null && <span className="text-forest">for donation #{sel}</span>}
           </h3>
           {recsLoading ? <Loading /> : !recs ? <Empty text="Select a donation to see ranked, explainable recommendations." /> : (
             <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
@@ -154,25 +162,30 @@ export default function Matching() {
                       <div>
                         <p className="font-semibold">{rec.recipient.name}
                           {rec.recipient.cold_chain && " ❄️"}</p>
-                        <p className="text-xs text-neutral-400">{rec.recipient.org_type}
+                        <p className="text-xs text-charcoal-soft/70">{rec.recipient.org_type}
                           {rec.distance_km !== undefined && ` · ${rec.distance_km} km (est.)`}</p>
                       </div>
                       <div className="text-right">
-                        <p className={`text-xl font-bold ${blocked ? "text-neutral-400" : "text-emerald-600"}`}>
+                        <p className={`text-xl font-bold ${blocked ? "text-charcoal-soft/70" : "text-forest"}`}>
                           {rec.unmatched_reason ? "—" : rec.score}
                         </p>
-                        <p className="text-[10px] text-neutral-400">match score / 100</p>
+                        <p className="text-[10px] text-charcoal-soft/70">match score / 100</p>
                       </div>
                     </div>
 
                     {rec.unmatched_reason && (
                       <p className="text-xs text-amber-600 mt-2">⚠️ {rec.unmatched_reason}</p>
                     )}
-                    {rec.factors && <FactorBar factors={rec.factors} />}
+                    {rec.factors && (
+                      <div className="mt-3">
+                        <div className="factor-track"><div className="factor-fill gold" style={{ width: "100%" }} /></div>
+                        <FactorBar factors={rec.factors} gold={rec === recs?.[0]} />
+                      </div>
+                    )}
 
                     {rec.reasons?.length ? (
                       <ul className="text-xs mt-2 space-y-0.5">
-                        {rec.reasons.map((r, i) => <li key={i} className="text-emerald-700 dark:text-emerald-400">✓ {r}</li>)}
+                        {rec.reasons.map((r, i) => <li key={i} className="text-forest dark:text-sage">✓ {r}</li>)}
                       </ul>
                     ) : null}
                     {rec.constraints?.length ? (
@@ -218,20 +231,20 @@ export default function Matching() {
         </div>
       </div>
 
-      {compareBusy && <div className="card p-5 mt-6 text-sm text-neutral-400">Solving LP with HiGHS…</div>}
+      {compareBusy && <div className="card p-5 mt-6 text-sm text-charcoal-soft/70">Solving LP with HiGHS…</div>}
 
       {compare && (
         <div className="card p-5 mt-6">
           <h3 className="font-semibold text-sm mb-1">
             Greedy vs HiGHS Solver — live comparison on identical synthetic data
             {compare.optimised.is_proven_optimal && (
-              <span className="badge bg-emerald-100 text-emerald-700 ml-2"
+              <span className="badge bg-emerald-100 text-forest ml-2"
                 title="The solver proves optimality of this objective function, not maximum possible food rescue">
                 objective proven optimal ✅
               </span>
             )}
           </h3>
-          <p className="text-[11px] text-neutral-400 mb-3">
+          <p className="text-[11px] text-charcoal-soft/70 mb-3">
             open surplus: {compare.open_surplus_kg} kg · both engines use identical inputs and hard
             constraints; improvement figures are on synthetic demo data, not real operations · {compare.note}
           </p>
@@ -248,9 +261,9 @@ export default function Matching() {
                   <td>{compare.greedy.unmatched_kg}</td>
                   <td>{compare.greedy.compute_time_ms} ms</td>
                 </tr>
-                <tr className="bg-emerald-50/50 dark:bg-emerald-900/10">
+                <tr className="bg-sage/20/50 dark:bg-emerald-900/10">
                   <td className="font-medium">{compare.optimised.engine} {compare.optimised.is_proven_optimal ? "✅" : "⚠️"}</td>
-                  <td className="font-semibold text-emerald-700 dark:text-emerald-400">{compare.optimised.total_assigned_kg}</td>
+                  <td className="font-semibold text-forest dark:text-sage">{compare.optimised.total_assigned_kg}</td>
                   <td>{compare.optimised.avg_score}</td>
                   <td>{compare.optimised.unmatched_kg}</td>
                   <td>{compare.optimised.compute_time_ms} ms</td>
@@ -259,7 +272,7 @@ export default function Matching() {
             </table>
           </div>
           {compare.optimised.objective_note && (
-            <p className="text-[11px] text-neutral-400 mt-2">objective: {compare.optimised.objective_note}</p>
+            <p className="text-[11px] text-charcoal-soft/70 mt-2">objective: {compare.optimised.objective_note}</p>
           )}
           <div className="flex items-center gap-2 mt-3">
             <button
@@ -270,20 +283,20 @@ export default function Matching() {
             >
               {execBusy ? "Executing…" : `▶ Execute optimiser plan (${compare.optimised.allocations.length} pairs, ${compare.optimised.total_assigned_kg} kg)`}
             </button>
-            <span className="text-[11px] text-neutral-400">
+            <span className="text-[11px] text-charcoal-soft/70">
               re-validates capacity, demand, stock and food safety at execution time
             </span>
           </div>
           {execResult && (
             <div className="mt-3 text-xs">
-              <p className={execResult.skipped_count === 0 ? "text-emerald-600" : "text-amber-600"}>
+              <p className={execResult.skipped_count === 0 ? "text-forest" : "text-amber-600"}>
                 ✅ executed {execResult.executed_count} pairs ({execResult.executed_kg} kg,
                  ~{execResult.meals_equivalent_estimate} meals est.) ·
                  ⚠️ skipped {execResult.skipped_count} (re-validated as unsafe/invalid)
-                <span className="text-neutral-400"> — synthetic data, demo factors</span>
+                <span className="text-charcoal-soft/70"> — synthetic data, demo factors</span>
               </p>
               {execResult.items.filter((x: any) => x.status === "skipped").map((x: any, i: number) => (
-                <p key={i} className="text-neutral-500">· pair #{x.donation_id}→#{x.recipient_id}: {x.reason}</p>
+                <p key={i} className="text-charcoal-soft/85">· pair #{x.donation_id}→#{x.recipient_id}: {x.reason}</p>
               ))}
             </div>
           )}
@@ -301,7 +314,7 @@ export default function Matching() {
                   <tr key={i}>
                     <td>#{a.donation_id} {a.donation}</td><td>{a.recipient}</td>
                     <td>{a.quantity_kg}</td><td>{a.score}</td><td>{a.distance_km} km</td>
-                    <td className="text-xs text-neutral-500">{a.reasons.join("; ") || "—"}</td>
+                    <td className="text-xs text-charcoal-soft/85">{a.reasons.join("; ") || "—"}</td>
                   </tr>
                 ))}
               </tbody>

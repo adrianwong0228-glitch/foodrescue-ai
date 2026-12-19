@@ -37,7 +37,7 @@ export default function Assistant() {
 
       <div ref={boxRef} className="flex-1 overflow-y-auto space-y-3 pb-4">
         {msgs.length === 0 && (
-          <div className="card p-6 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="card p-6 text-sm text-charcoal-soft/85 dark:text-charcoal-soft/70">
             👋 Ask me about rescued impact, open surplus, match explanations, food-safety flags or routing.
             I only answer from the live database — if the data isn't there, I'll say so.
           </div>
@@ -45,20 +45,20 @@ export default function Assistant() {
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`card p-4 max-w-[85%] text-sm leading-relaxed ${
-              m.role === "user" ? "bg-emerald-600 text-white border-emerald-600" : ""}`}>
+              m.role === "user" ? "bg-forest text-white border-forest" : ""}`}>
               <p>{m.text}</p>
               {m.sources && m.sources.length > 0 && (
-                <p className="text-[10px] text-neutral-400 mt-2">sources: {m.sources.join(", ")}</p>
+                <p className="text-[10px] text-charcoal-soft/70 mt-2">sources: {m.sources.join(", ")}</p>
               )}
             </div>
           </div>
         ))}
-        {busy && <p className="text-xs text-neutral-400 pl-2">thinking (querying the database)…</p>}
+        {busy && <p className="text-xs text-charcoal-soft/70 pl-2">thinking (querying the database)…</p>}
       </div>
 
       <div className="flex flex-wrap gap-2 mb-3">
         {SUGGESTIONS.map((s) => (
-          <button key={s} className="badge bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 cursor-pointer border-0 px-3 py-1.5"
+          <button key={s} className="badge bg-cream-deep dark:bg-forest-soft/40 text-charcoal-soft dark:text-charcoal-soft/60 hover:bg-sage/20 dark:hover:bg-forest-soft/40 cursor-pointer border-0 px-3 py-1.5"
             onClick={() => ask(s)}>
             {s}
           </button>

@@ -17,24 +17,24 @@ export default function Recipients() {
               <div key={r.id} className="card p-5">
                 <div className="flex items-start justify-between mb-2">
                   <h3 className="font-semibold">{r.name}</h3>
-                  <span className="badge bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                  <span className="badge bg-cream-deep text-charcoal-soft dark:bg-forest-soft/40 dark:text-charcoal-soft/60">
                     {r.org_type}
                   </span>
                 </div>
-                <p className="text-xs text-neutral-400 mb-3">{r.is_synthetic ? "synthetic demo org" : "user-registered"}</p>
+                <p className="text-xs text-charcoal-soft/70 mb-3">{r.is_synthetic ? "synthetic demo org" : "user-registered"}</p>
                 <div className="text-sm space-y-1.5">
-                  <p className="flex justify-between"><span className="text-neutral-500">Weekly demand</span><span className="font-medium">{r.demand_kg_week} kg</span></p>
-                  <p className="flex justify-between"><span className="text-neutral-500">Storage free</span><span className="font-medium">{free} kg</span></p>
-                  <p className="flex justify-between"><span className="text-neutral-500">Cold chain</span><span className="font-medium">{r.cold_chain ? "❄️ yes" : "no"}</span></p>
-                  <p className="flex justify-between"><span className="text-neutral-500">Status</span>
-                    <span className={`font-medium ${r.is_active ? "text-emerald-600" : "text-red-500"}`}>
+                  <p className="flex justify-between"><span className="text-charcoal-soft/85">Weekly demand</span><span className="font-medium">{r.demand_kg_week} kg</span></p>
+                  <p className="flex justify-between"><span className="text-charcoal-soft/85">Storage free</span><span className="font-medium">{free} kg</span></p>
+                  <p className="flex justify-between"><span className="text-charcoal-soft/85">Cold chain</span><span className="font-medium">{r.cold_chain ? "❄️ yes" : "no"}</span></p>
+                  <p className="flex justify-between"><span className="text-charcoal-soft/85">Status</span>
+                    <span className={`font-medium ${r.is_active ? "text-forest" : "text-red-500"}`}>
                       {r.is_active ? "active" : "inactive"}</span></p>
                 </div>
                 <div className="mt-3">
-                  <div className="h-2 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
-                    <div className="h-full bg-emerald-500" style={{ width: `${Math.min(pct, 100)}%` }} />
+                  <div className="h-2 rounded-full bg-cream-deep dark:bg-forest-soft/40 overflow-hidden">
+                    <div className="h-full bg-sage" style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
-                  <p className="text-[11px] text-neutral-400 mt-1">storage {pct}% used</p>
+                  <p className="text-[11px] text-charcoal-soft/70 mt-1">storage {pct}% used</p>
                 </div>
                 {r.needs && r.needs.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1">

@@ -1,50 +1,153 @@
 @import "tailwindcss";
 
+/* ---- Self-hosted fonts ---- */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/fraunces-v40-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/fraunces-v40-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-v12-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-v12-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-v12-latin-700.woff2") format("woff2");
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---- Design tokens ---- */
+@theme {
+  /* palette */
+  --color-forest: #163d2c;
+  --color-forest-deep: #0e261b;
+  --color-forest-soft: #24513a;
+  --color-sage: #a3c585;
+  --color-sage-soft: #c9dcB2;
+  --color-cream: #f7f4ec;
+  --color-cream-deep: #efeadd;
+  --color-gold: #e0aa60;
+  --color-gold-deep: #c2903f;
+  --color-charcoal: #202522;
+  --color-charcoal-soft: #4b534d;
+
+  /* typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
 body {
-  @apply bg-neutral-50 text-neutral-900 antialiased;
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-charcoal);
+  -webkit-font-smoothing: antialiased;
 }
-
 .dark body {
-  @apply bg-neutral-950 text-neutral-100;
+  background: var(--color-forest-deep);
+  color: #e8e6df;
 }
 
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+/* subtle page fade-in */
+.page-enter { animation: pageIn 0.28s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- component classes ---- */
 .card {
-  @apply bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm;
+  background: #ffffff;
+  border: 1px solid var(--color-cream-deep);
+  border-radius: 10px;
+}
+.dark .card {
+  background: #16311f;
+  border-color: #234834;
 }
 
-.kpi-value {
-  @apply text-3xl font-bold tracking-tight;
-}
+.kpi-value { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
 
 .btn {
-  @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors
-    bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 8px;
+  font-weight: 600; font-size: 0.875rem;
+  background: var(--color-forest); color: #fff;
+  transition: background 0.15s ease;
+  cursor: pointer;
 }
+.btn:hover { background: var(--color-forest-soft); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-gold { background: var(--color-gold); color: var(--color-charcoal); }
+.btn-gold:hover { background: var(--color-gold-deep); color: #fff; }
 
 .btn-secondary {
-  @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors
-    bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700
-    text-neutral-800 dark:text-neutral-200;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 8px;
+  font-weight: 600; font-size: 0.875rem;
+  background: transparent; color: var(--color-forest);
+  border: 1.5px solid var(--color-forest);
+  transition: background 0.15s ease;
+  cursor: pointer;
 }
+.btn-secondary:hover { background: rgba(22, 61, 44, 0.08); }
+.dark .btn-secondary { color: var(--color-sage); border-color: var(--color-sage); }
+.dark .btn-secondary:hover { background: rgba(163, 197, 133, 0.12); }
 
 .input {
-  @apply w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700
-    bg-white dark:bg-neutral-900 text-sm outline-none
-    focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500;
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--color-cream-deep);
+  background: #fff; font-size: 0.875rem; outline: none;
+  transition: border-color 0.15s ease;
 }
+.input:focus { border-color: var(--color-sage); }
+.dark .input { background: #122a1c; border-color: #2a523c; color: #e8e6df; }
 
-.badge {
-  @apply inline-block px-2 py-0.5 rounded-full text-xs font-semibold;
-}
+.badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; }
 
-.table-base {
-  @apply w-full text-sm;
+.table-base { width: 100%; font-size: 0.875rem; }
+.table-base th { text-align: left; padding: 10px 12px; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-charcoal-soft); border-bottom: 1.5px solid var(--color-cream-deep); }
+.table-base td { padding: 10px 12px; border-bottom: 1px solid var(--color-cream-deep); }
+.dark .table-base th { color: #9fb0a3; border-color: #234834; }
+.dark .table-base td { border-color: #234834; }
+
+/* skeleton loading */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-cream-deep) 25%, #fdfcf8 50%, var(--color-cream-deep) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+  border-radius: 8px;
 }
-.table-base th {
-  @apply text-left px-3 py-2 font-semibold text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-800;
-}
-.table-base td {
-  @apply px-3 py-2 border-b border-neutral-100 dark:border-neutral-900;
-}
+.dark .skeleton { background: linear-gradient(90deg, #16311f 25%, #1d3d2a 50%, #16311f 75%); background-size: 200% 100%; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* factor bars */
+.factor-track { height: 6px; border-radius: 999px; background: var(--color-cream-deep); overflow: hidden; }
+.dark .factor-track { background: #234834; }
+.factor-fill { height: 100%; border-radius: 999px; background: var(--color-sage); transition: width 0.4s ease; }
+.factor-fill.gold { background: var(--color-gold); }

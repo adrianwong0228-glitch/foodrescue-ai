@@ -19,7 +19,7 @@ export default function Routing() {
     <div className="p-8 max-w-6xl">
       <PageHeader title="Route Optimisation" subtitle="Capacity-aware vehicle routing with urgency-first ordering.">
         <div className="flex items-center gap-2">
-          <label className="text-xs text-neutral-500">Vehicle capacity (kg)</label>
+          <label className="text-xs text-charcoal-soft/85">Vehicle capacity (kg)</label>
           <input className="input w-24" type="number" min={1} max={5000} value={capacity}
             onChange={(e) => setCapacity(Number(e.target.value))} />
           <button className="btn text-sm" disabled={busy} onClick={run}>
@@ -55,17 +55,17 @@ export default function Routing() {
                   <h3 className="font-semibold">Vehicle {r.vehicle} — {r.load_kg} / {r.capacity_kg} kg
                     {!r.feasible && <span className="badge bg-red-100 text-red-700 ml-2">over capacity</span>}
                   </h3>
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-xs text-charcoal-soft/70">
                     {r.distance_km_estimated} km (est.) vs {r.distance_km_naive} km naive · ~{r.est_duration_min} min
                   </p>
                 </div>
                 <ol className="text-sm space-y-1">
                   {r.stops.map((s, i) => (
                     <li key={i} className="flex gap-2 items-baseline">
-                      <span className="w-6 h-6 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                      <span className="w-6 h-6 shrink-0 rounded-full bg-emerald-100 dark:bg-forest-soft/40 text-forest dark:text-emerald-300 text-xs font-bold flex items-center justify-center">{i + 1}</span>
                       <span>
                         <strong>{s.donor}</strong> → <strong>{s.recipient}</strong>
-                        <span className="text-neutral-400"> · {s.kg} kg · expires in {Math.round(s.hours_left)} h</span>
+                        <span className="text-charcoal-soft/70"> · {s.kg} kg · expires in {Math.round(s.hours_left)} h</span>
                       </span>
                     </li>
                   ))}
@@ -74,7 +74,7 @@ export default function Routing() {
             ))}
           </div>
 
-          <p className="text-[11px] text-neutral-400 mt-4">{result.distance_basis}. {result.urgency_rule}.</p>
+          <p className="text-[11px] text-charcoal-soft/70 mt-4">{result.distance_basis}. {result.urgency_rule}.</p>
         </>
       )}
     </div>

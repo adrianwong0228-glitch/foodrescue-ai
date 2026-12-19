@@ -42,7 +42,7 @@ export default function Predictions() {
             <Area dataKey="surplus_kg" stroke="#059669" fill="#059669" fillOpacity={0.15} strokeWidth={2} />
           </AreaChart>
         </ResponsiveContainer>
-        <p className="text-[11px] text-neutral-400 mt-2">Forecast values are model estimates, not observations.</p>
+        <p className="text-[11px] text-charcoal-soft/70 mt-2">Forecast values are model estimates, not observations.</p>
       </div>
 
       <div className="card p-5 mb-6">
@@ -60,14 +60,14 @@ export default function Predictions() {
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-neutral-400 mt-2">Showing first 12 of {fc.length} forecast rows.</p>
+        <p className="text-[11px] text-charcoal-soft/70 mt-2">Showing first 12 of {fc.length} forecast rows.</p>
       </div>
 
       <div className="card p-5">
         <h3 className="font-semibold text-sm mb-3">Recommendations (generated from model output)</h3>
         <ul className="text-sm space-y-2">
           {data.recommendations.map((r, i) => (
-            <li key={i} className="flex gap-2"><span className="text-emerald-600">▸</span>{r}</li>
+            <li key={i} className="flex gap-2"><span className="text-forest">▸</span>{r}</li>
           ))}
         </ul>
       </div>

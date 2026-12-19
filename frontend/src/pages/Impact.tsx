@@ -37,7 +37,7 @@ export default function Impact() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="card p-5">
           <h3 className="font-semibold text-sm mb-4">Assignment pipeline</h3>
-          {pipeline.length === 0 ? <p className="text-sm text-neutral-400">No assignments yet.</p> : (
+          {pipeline.length === 0 ? <p className="text-sm text-charcoal-soft/70">No assignments yet.</p> : (
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={pipeline} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={3}>
@@ -59,11 +59,11 @@ export default function Impact() {
             ].map(([label, v]) => (
               <div key={String(label)}>
                 <div className="flex justify-between mb-1">
-                  <span className="text-neutral-500">{label}</span>
+                  <span className="text-charcoal-soft/85">{label}</span>
                   <span className="font-semibold">{Math.round(Number(v) * 100)}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Number(v) * 100}%` }} />
+                <div className="h-2 rounded-full bg-cream-deep dark:bg-forest-soft/40 overflow-hidden">
+                  <div className="h-full bg-sage rounded-full" style={{ width: `${Number(v) * 100}%` }} />
                 </div>
               </div>
             ))}
@@ -77,7 +77,7 @@ export default function Impact() {
           {FACTOR_DISCLOSURE.map(([k, v]) => (
             <div key={k} className="flex gap-3">
               <dt className="w-16 shrink-0 font-semibold">{k}</dt>
-              <dd className="text-neutral-500 dark:text-neutral-400 leading-relaxed">{v}</dd>
+              <dd className="text-charcoal-soft/85 dark:text-charcoal-soft/70 leading-relaxed">{v}</dd>
             </div>
           ))}
         </dl>

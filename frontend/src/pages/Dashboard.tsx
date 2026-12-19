@@ -53,13 +53,13 @@ export default function Dashboard() {
               ["Completion rate", `${Math.round(data.completion_rate * 100)}%`],
               ["Match efficiency", `${Math.round(data.match_efficiency * 100)}%`],
             ].map(([k, v]) => (
-              <div key={String(k)} className="flex justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
-                <dt className="text-neutral-500">{k}</dt>
+              <div key={String(k)} className="flex justify-between border-b border-cream-deep dark:border-forest-soft/40 pb-2">
+                <dt className="text-charcoal-soft/85">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="text-[11px] text-neutral-400 mt-4">{data.disclaimer}</p>
+          <p className="text-[11px] text-charcoal-soft/70 mt-4">{data.disclaimer}</p>
         </div>
       </div>
     </div>

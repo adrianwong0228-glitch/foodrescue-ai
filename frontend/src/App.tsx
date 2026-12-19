@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { Routes, Route, NavLink, Navigate } from "react-router-dom";
+import { Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
+import {
+  LayoutDashboard, Carrot, Building2, TrendingUp, Handshake, Truck,
+  FlaskConical, Globe2, MessageSquareText,
+} from "lucide-react";
 import { post } from "./api";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
@@ -13,22 +17,22 @@ import Impact from "./pages/Impact";
 import Assistant from "./pages/Assistant";
 
 const NAV = [
-  { to: "/dashboard", label: "Dashboard", icon: "📊" },
-  { to: "/surplus", label: "Surplus Food", icon: "🥗" },
-  { to: "/recipients", label: "Recipients", icon: "🏠" },
-  { to: "/predictions", label: "AI Predictions", icon: "🔮" },
-  { to: "/matching", label: "Matching", icon: "🤝" },
-  { to: "/routing", label: "Routes", icon: "🚚" },
-  { to: "/whatif", label: "What-If", icon: "🧪" },
-  { to: "/impact", label: "Impact", icon: "🌍" },
-  { to: "/assistant", label: "AI Assistant", icon: "💬" },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/surplus", label: "Surplus Food", icon: Carrot },
+  { to: "/recipients", label: "Recipients", icon: Building2 },
+  { to: "/predictions", label: "AI Predictions", icon: TrendingUp },
+  { to: "/matching", label: "Matching", icon: Handshake },
+  { to: "/routing", label: "Routes", icon: Truck },
+  { to: "/whatif", label: "What-If", icon: FlaskConical },
+  { to: "/impact", label: "Impact", icon: Globe2 },
+  { to: "/assistant", label: "AI Assistant", icon: MessageSquareText },
 ];
 
 export default function App() {
-  const [dark, setDark] = useState(
-    () => localStorage.getItem("fr-theme") === "dark"
-  );
+  const [dark, setDark] = useState(() => localStorage.getItem("fr-theme") === "dark");
   const [resetState, setResetState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const location = useLocation();
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("fr-theme", dark ? "dark" : "light");
@@ -48,49 +52,57 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex">
-      <aside className="w-56 shrink-0 border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col max-md:hidden">
-        <div className="px-5 py-5">
-          <span className="text-lg font-bold text-emerald-600">🥬 FoodRescue AI</span>
-          <p className="text-[10px] text-neutral-400 mt-0.5">synthetic demo data</p>
+      <aside className="w-60 shrink-0 bg-forest text-cream flex flex-col max-md:hidden sticky top-0 h-screen">
+        <div className="px-6 pt-7 pb-6">
+          <p className="font-display text-xl font-bold text-white leading-tight">
+            FoodRescue<span className="text-gold"> AI</span>
+          </p>
+          <p className="text-[10px] mt-1 text-sage/70 uppercase tracking-[0.14em]">
+            Synthetic demo data
+          </p>
         </div>
-        <nav className="flex-1 px-3 space-y-1">
-          {NAV.map((n) => (
+        <nav className="flex-1 px-3 space-y-0.5">
+          {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink
-              key={n.to}
-              to={n.to}
+              key={to}
+              to={to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors ${
                   isActive
-                    ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
-                    : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    ? "bg-cream text-forest"
+                    : "text-sage/85 hover:text-white hover:bg-forest-soft/60"
                 }`
               }
             >
-              <span>{n.icon}</span> {n.label}
+              <Icon size={17} strokeWidth={2.1} />
+              {label}
             </NavLink>
           ))}
         </nav>
-        <button
-          onClick={resetDemo}
-          disabled={resetState === "busy"}
-          className={`m-3 mt-0 btn-secondary justify-center text-sm ${
-            resetState === "done" ? "!bg-emerald-600 !text-white" :
-            resetState === "error" ? "!bg-red-600 !text-white" : ""}`}
-          title="Reset to the seeded Fairview demo dataset"
-        >
-          {resetState === "busy" ? "Resetting…" :
-           resetState === "done" ? "✅ Reset done" :
-           resetState === "error" ? "⛔ Reset failed" : "🔄 Demo reset"}
-        </button>
-        <button
-          onClick={() => setDark(!dark)}
-          className="m-3 btn-secondary justify-center text-sm"
-        >
-          {dark ? "☀️ Light mode" : "🌙 Dark mode"}
-        </button>
+        <div className="px-3 pb-4 space-y-2">
+          <button
+            onClick={resetDemo}
+            disabled={resetState === "busy"}
+            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-sage/80 hover:text-white hover:bg-forest-soft/60 transition-colors disabled:opacity-50"
+            title="Reset to the seeded Fairview demo dataset"
+          >
+            {resetState === "busy" ? "Resetting…" :
+             resetState === "done" ? "Reset done ✓" :
+             resetState === "error" ? "Reset failed" : "Reset demo data"}
+          </button>
+          <button
+            onClick={() => setDark(!dark)}
+            className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-sage/80 hover:text-white hover:bg-forest-soft/60 transition-colors"
+          >
+            {dark ? "Light mode" : "Dark mode"}
+          </button>
+          <p className="px-3 pt-2 text-[10px] text-sage/50 leading-relaxed">
+            Arbiter Hacks V1 · Rethinking Waste
+          </p>
+        </div>
       </aside>
 
-      <main className="flex-1 min-w-0">
+      <main key={location.pathname} className="flex-1 min-w-0 page-enter">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/dashboard" element={<Dashboard />} />

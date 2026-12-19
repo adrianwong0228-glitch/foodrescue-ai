@@ -28,7 +28,7 @@ export default function WhatIf() {
 
       <div className="card p-5 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="text-sm space-y-1 block">
-          <span className="text-neutral-500">Recipient unavailable</span>
+          <span className="text-charcoal-soft/85">Recipient unavailable</span>
           <select className="input" value={form.deactivate}
             onChange={(e) => setForm({ ...form, deactivate: Number(e.target.value) })}>
             <option value={0}>— none —</option>
@@ -36,17 +36,17 @@ export default function WhatIf() {
           </select>
         </label>
         <label className="text-sm space-y-1 block">
-          <span className="text-neutral-500">Surplus multiplier ({form.surplus}×)</span>
-          <input type="range" min={0.5} max={5} step={0.5} className="w-full accent-emerald-600"
+          <span className="text-charcoal-soft/85">Surplus multiplier ({form.surplus}×)</span>
+          <input type="range" min={0.5} max={5} step={0.5} className="w-full accent-forest"
             value={form.surplus} onChange={(e) => setForm({ ...form, surplus: Number(e.target.value) })} />
         </label>
         <label className="text-sm space-y-1 block">
-          <span className="text-neutral-500">Demand multiplier ({form.demand}×)</span>
-          <input type="range" min={0.5} max={5} step={0.5} className="w-full accent-emerald-600"
+          <span className="text-charcoal-soft/85">Demand multiplier ({form.demand}×)</span>
+          <input type="range" min={0.5} max={5} step={0.5} className="w-full accent-forest"
             value={form.demand} onChange={(e) => setForm({ ...form, demand: Number(e.target.value) })} />
         </label>
         <label className="text-sm space-y-1 block">
-          <span className="text-neutral-500">Storage reduction (kg)</span>
+          <span className="text-charcoal-soft/85">Storage reduction (kg)</span>
           <input className="input" type="number" min={0} value={form.storageCut}
             onChange={(e) => setForm({ ...form, storageCut: Number(e.target.value) })} />
         </label>
@@ -75,7 +75,7 @@ export default function WhatIf() {
             <AllocTable title="Baseline allocations" rows={result.baseline.allocations} />
             <AllocTable title="Simulated allocations" rows={result.simulated.allocations} />
           </div>
-          <p className="text-[11px] text-neutral-400 mt-4">{result.note}.</p>
+          <p className="text-[11px] text-charcoal-soft/70 mt-4">{result.note}.</p>
         </>
       )}
     </div>
@@ -86,7 +86,7 @@ function AllocTable({ title, rows }: { title: string; rows: WhatIfResult["baseli
   return (
     <div className="card p-5">
       <h3 className="font-semibold text-sm mb-3">{title} ({rows.length} pairs)</h3>
-      {rows.length === 0 ? <p className="text-sm text-neutral-400">No allocations.</p> : (
+      {rows.length === 0 ? <p className="text-sm text-charcoal-soft/70">No allocations.</p> : (
         <div className="overflow-x-auto max-h-72 overflow-y-auto">
           <table className="table-base">
             <thead><tr><th>Donation</th><th>Recipient</th><th>kg</th><th>Score</th></tr></thead>
