@@ -60,7 +60,7 @@ def reset_demo(db: Session = Depends(get_db)):
                 db.add(Donation(donor_id=d.id, title=f"{cat.replace('_', ' ').title()} surplus",
                                 category=cat, quantity_kg=qty, remaining_kg=qty,
                                 needs_cold_chain=cat in COLD,
-                                expires_at=now + dt.timedelta(hours=random.choice([3, 6, 12, 24, 48, 72])),
+                                expires_at=now + dt.timedelta(hours=random.choice([6, 12, 24, 36, 48, 72])),
                                 is_synthetic=True))
         for r in recipients:
             for c in random.sample(seed_module.CATEGORIES, k=3):

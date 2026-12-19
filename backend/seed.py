@@ -75,12 +75,14 @@ def seed() -> None:
                                  demand_kg=round(random.uniform(10, 40), 1),
                                  accepts_cold_chain=r.cold_chain))
 
-    # Current open donations
+    # Current open donations (expiry is generated relative to "now" so demo
+    # data always shows a realistic mix of fresh and urgent items; the real
+    # expiry logic in the matching/routing engines is untouched)
     for d in donor_objs:
         items = DONOR_ITEMS[d.org_type]
         for cat, lo, hi in random.sample(items, k=random.randint(1, 3)):
             qty = round(random.uniform(lo, hi), 1)
-            ttl_h = random.choice([3, 6, 12, 24, 48, 72])
+            ttl_h = random.choice([6, 12, 24, 36, 48, 72])
             db.add(Donation(
                 donor_id=d.id, title=f"{cat.replace('_', ' ').title()} surplus",
                 category=cat, quantity_kg=qty, remaining_kg=qty,
