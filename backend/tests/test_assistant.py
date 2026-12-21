@@ -36,7 +36,7 @@ def _ask(client, q):
 def test_impact_answer_reflects_live_data(client):
     # no accepted assignments yet -> must NOT invent numbers
     a = _ask(client, "how much food has been rescued?")
-    assert "no accepted assignments" in a["answer"].lower()
+    assert "no food has been allocated" in a["answer"].lower()
     assert a["grounded"] is True and a["sources"]
 
     # accept one, then the number must match exactly
@@ -49,6 +49,8 @@ def test_impact_answer_reflects_live_data(client):
         "donation_id": did, "recipient_id": rid, "quantity_kg": 8})
     a = _ask(client, "how much food has been rescued?")
     assert "8.0 kg" in a["answer"] or "8 kg" in a["answer"]
+    assert "allocated" in a["answer"].lower()
+    assert "has been rescued" not in a["answer"].lower()
 
 
 def test_waste_answer_uses_open_donations(client):
@@ -80,10 +82,24 @@ def test_safety_answer(client):
     assert "flagged" in a["answer"].lower() and "cold chain" in a["answer"].lower()
 
 
-def test_unknown_question_admits_limits(client):
+def test_unknown_question_gets_concise_fallback(client):
     a = _ask(client, "what is the capital of France?")
-    assert "can't answer questions outside" in a["answer"] or "can’t answer" in a["answer"]
-    assert a["grounded"]
+    assert "couldn't understand" in a["answer"]
+    assert "Please ask me about food allocation, donations, food safety or delivery routes." in a["answer"]
+    # must NOT dump generic system statistics
+    assert "donor organisations" not in a["answer"]
+    assert a["grounded"] is False and a["sources"] == []
+
+
+def test_meaningless_input_gets_fallback(client):
+    for q in ("asdf", "hello there", "12345678"):
+        a = _ask(client, q)
+        assert "couldn't understand" in a["answer"]
+
+
+def test_inventory_question_still_answers_counts(client):
+    a = _ask(client, "how many donations are open?")
+    assert "open donations" in a["answer"]
 
 
 def test_no_hallucinated_agency_claims(client):

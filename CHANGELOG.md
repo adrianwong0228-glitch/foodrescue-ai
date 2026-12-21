@@ -74,3 +74,17 @@
   background with charcoal text in dark mode. AI reply bubbles unchanged.
 - Verified in-browser: user bubble computed style rgb(22,61,44) with white
   text; sources line recoloured for contrast.
+
+## v1.4.3 hotfix — 2026-12-19
+
+**AI Assistant response quality**
+- Meaningless/unsupported input now returns the concise refusal: "Sorry, I
+  couldn't understand your question. Please ask me about food allocation,
+  donations, food safety or delivery routes." — no more generic system
+  statistics dumps (grounded: false, sources: [])
+- Terminology: accepted assignments are described as "allocated" (matching
+  the analytics disclosure) instead of "rescued"; delivered remains separate
+- Normal answers trimmed: forecast/weight boilerplate removed, sources and
+  estimate disclosures preserved
+- Tests updated + 2 new (fallback for nonsense input, inventory still works);
+  81 pytest passing
