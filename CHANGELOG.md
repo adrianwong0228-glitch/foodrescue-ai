@@ -50,3 +50,16 @@
 ## v1.2 — submission prep (see git history)
 ## v1.1 — final audit (see git history)
 ## v1.0 RC / M1–M7 (see git history)
+
+## v1.4.1 hotfix — 2026-12-19
+
+**Numeric input formatting bug (production UX)**
+- All five numeric inputs (Surplus quantity/expiry, Matching accept quantity,
+  Routing capacity, What-If storage) migrated to a shared NumInput component:
+  fields can be fully cleared while typing, leading zeros are stripped live
+  ("020" → "20"), decimals are preserved ("12.5"), and blur normalises
+  ("12." → "12", empty → min). Backend logic untouched.
+- Verified in-browser: clear→"20" shows exactly "20"; "020"→"20"; "12.5"
+  kept; blur normalisation correct.
+- e2e selectors updated for the new input role; 79 pytest + 10-point UI
+  regression + 3-flow POST diagnosis all green; zero console errors.

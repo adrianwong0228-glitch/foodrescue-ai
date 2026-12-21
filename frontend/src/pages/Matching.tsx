@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { get, post, type Donation, type Recommendation, type Allocation, type CompareResult, type ExecuteResult, type Alternative } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
+import { NumInput } from "../components/NumInput";
 
 const CAT_IMG: Record<string, string> = {
   bakery: "/img/cat-bakery.jpg", produce: "/img/cat-produce.jpg",
@@ -215,12 +216,11 @@ export default function Matching() {
                     ) : null}
 
                     <div className="flex gap-2 mt-3 items-center flex-wrap">
-                      <input
-                        type="number" min={0.1} step={0.1}
-                        value={acceptQty}
-                        onChange={(e) => setAcceptQty(Number(e.target.value))}
+                      <NumInput
+                        value={acceptQty} min={0.1} step={0.1}
+                        onCommit={setAcceptQty}
                         className="input w-24 text-xs py-1.5"
-                        aria-label="Quantity to accept (kg)"
+                        ariaLabel="Quantity to accept (kg)"
                       />
                       <button className="btn text-xs" disabled={!!blocked || acceptQty <= 0}
                         onClick={() => accept(rec, acceptQty)}>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { post, type RouteResult } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, Kpi } from "../components/ui";
+import { NumInput } from "../components/NumInput";
 
 export default function Routing() {
   const [capacity, setCapacity] = useState(60);
@@ -20,8 +21,9 @@ export default function Routing() {
       <PageHeader title="Route Optimisation" subtitle="Capacity-aware vehicle routing with urgency-first ordering.">
         <div className="flex items-center gap-2">
           <label className="text-xs text-charcoal-soft/85">Vehicle capacity (kg)</label>
-          <input className="input w-24" type="number" min={1} max={5000} value={capacity}
-            onChange={(e) => setCapacity(Number(e.target.value))} />
+          <NumInput className="input w-24" value={capacity} min={1} max={5000}
+            ariaLabel="Vehicle capacity in kg"
+            onCommit={setCapacity} />
           <button className="btn text-sm" disabled={busy} onClick={run}>
             {busy ? "Optimising…" : "Optimise routes"}
           </button>

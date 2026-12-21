@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { del, get, post, type Donation } from "../api";
+import { NumInput } from "../components/NumInput";
 import { Loading, ErrorBox, Empty, PageHeader, useFetch } from "../components/ui";
 
 const CATEGORIES = ["produce", "bakery", "dairy", "prepared_meals", "packaged", "frozen"];
@@ -59,15 +60,15 @@ export default function Surplus() {
           </select>
           <div className="flex gap-2">
             <label className="text-xs text-charcoal-soft/85 w-24 self-center">Quantity (kg)</label>
-            <input className="input" type="number" min={0.1} max={2000} step={0.1}
-              value={form.quantity_kg}
-              onChange={(e) => setForm({ ...form, quantity_kg: Number(e.target.value) })} />
+            <NumInput className="input" value={form.quantity_kg} min={0.1} max={2000} step={0.1}
+              ariaLabel="Quantity in kg"
+              onCommit={(n) => setForm({ ...form, quantity_kg: n })} />
           </div>
           <div className="flex gap-2">
             <label className="text-xs text-charcoal-soft/85 w-24 self-center">Expires in (h)</label>
-            <input className="input" type="number" min={0.5} max={336} step={0.5}
-              value={form.expires_in_hours}
-              onChange={(e) => setForm({ ...form, expires_in_hours: Number(e.target.value) })} />
+            <NumInput className="input" value={form.expires_in_hours} min={0.5} max={336} step={0.5}
+              ariaLabel="Expires in hours"
+              onCommit={(n) => setForm({ ...form, expires_in_hours: n })} />
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.needs_cold_chain}

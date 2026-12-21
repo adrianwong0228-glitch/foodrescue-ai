@@ -82,7 +82,7 @@ consoleMsgs.length = 0; requests.length = 0; responses.length = 0;
 await page.goto(`${BASE}/whatif`);
 await page.waitForLoadState("networkidle");
 await page.waitForTimeout(800);
-await page.getByRole("spinbutton", { name: "Storage reduction (kg)" }).fill("30");
+await page.locator('input[aria-label="Storage reduction in kg"]').fill("30");
 await page.getByRole("button", { name: "Run simulation" }).click();
 await page.waitForTimeout(2500);
 const resultVisible = await page.getByText("Rescued — baseline").isVisible().catch(() => false);

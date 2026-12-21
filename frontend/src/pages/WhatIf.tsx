@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { get, post, type Organization, type WhatIfResult } from "../api";
 import { Loading, ErrorBox, Empty, PageHeader, Kpi, useFetch } from "../components/ui";
+import { NumInput } from "../components/NumInput";
 
 export default function WhatIf() {
   const { data: recipients } = useFetch<Organization[]>(() => get("/recipients"));
@@ -47,8 +48,9 @@ export default function WhatIf() {
         </label>
         <label className="text-sm space-y-1 block">
           <span className="text-charcoal-soft/85">Storage reduction (kg)</span>
-          <input className="input" type="number" min={0} value={form.storageCut}
-            onChange={(e) => setForm({ ...form, storageCut: Number(e.target.value) })} />
+          <NumInput className="input" value={form.storageCut} min={0}
+            ariaLabel="Storage reduction in kg"
+            onCommit={(n) => setForm({ ...form, storageCut: n })} />
         </label>
         <div className="md:col-span-2">
           <button className="btn" disabled={busy} onClick={simulate}>
