@@ -88,3 +88,20 @@
   estimate disclosures preserved
 - Tests updated + 2 new (fallback for nonsense input, inventory still works);
   81 pytest passing
+
+## v1.4.4 — 2026-12-19
+
+**Conversational AI Assistant**
+- Friendly, concise answers: no API paths, no database table names in the
+  main bubble
+- Technical provenance (sources, calculation assumptions, allocated-vs-
+  delivered breakdown) moved into an expandable "View details" section
+- Greeting intent ("hi"/"hello") gets a friendly intro; every data answer
+  suggests follow-up question chips for a chat-like flow
+- Safety answers adapt tone ("All clear ✅" when nothing is flagged)
+- Frontend: follow-up chips replace the static suggestion list per turn;
+  DetailsBlock toggle component; premium identity unchanged
+- All grounding guarantees retained: live queries only, no invented stats,
+  synthetic-data and estimate disclosures in details, fallback refusal for
+  unsupported input
+- 83 pytest passing (assistant suite adapted + extended)

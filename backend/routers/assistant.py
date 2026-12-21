@@ -1,18 +1,25 @@
-"""Retrieval-based AI assistant (Milestone 7).
+"""Grounded conversational assistant (v1.4.4).
 
-Answers questions ONLY from live application data. Each answer cites the
-actual numbers it queried. When data cannot answer a question, it says so
-explicitly — it never invents statistics.
+Chat-style responses: friendly, concise, no API paths or table names in the
+main answer. Technical provenance moves to a `details` block the UI renders
+as an expandable "View details" section.
 
-No external LLM: intent matching + data retrieval + templated composition.
+Rules preserved:
+- every number is queried live from the application database
+- accepted assignments are described as "allocated" (never delivered/rescued)
+- synthetic-data and estimate disclosures stay in the details block
+- meaningless/unsupported input gets a concise refusal
+- no invented statistics, no algorithm changes
 """
 from __future__ import annotations
+
+import re
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from database import Assignment, Donation, Organization, RecipientNeed, get_db
+from database import Assignment, Donation, Organization, get_db
 from ml.matching import hours_left
 from utils import co2e_from_kg, meals_from_kg
 
@@ -24,26 +31,44 @@ class Ask(BaseModel):
 
 
 INTENTS = {
-    "impact": ["impact", "rescued", "meals", "co2", "saved", "how much"],
-    "waste": ["waste", "surplus", "trend", "prediction", "predict", "forecast"],
-    "matching": ["match", "recommend", "why was", "which organisation"],
+    "greeting": ["hi", "hello", "hey", "good morning", "good afternoon", "yo"],
+    "impact": ["impact", "rescued", "allocated", "meals", "co2", "saved", "how much food"],
+    "waste": ["waste", "surplus", "situation", "prediction", "predict", "forecast", "expiry", "expiring"],
+    "matching": ["match", "matched", "recommend", "score", "why was"],
     "safety": ["safe", "safety", "cold", "expired", "flagged", "review"],
-    "ops": ["route", "distance", "vehicle", "delivery", "collection"],
-    "inventory": ["how many", "donations", "open", "available", "recipients", "donors"],
+    "ops": ["route", "routing", "distance", "vehicle", "delivery", "deliver", "collection"],
+    "inventory": ["how many", "how much", "donations", "open", "available", "recipients", "donors", "organisations", "organizations"],
 }
 
-# Questions with zero keyword overlap are treated as unsupported — the
-# assistant refuses rather than dumping generic system statistics.
 FALLBACK_TEXT = ("Sorry, I couldn't understand your question. "
                  "Please ask me about food allocation, donations, food safety or delivery routes.")
+
+GREETING_TEXT = ("Hi! 👋 I'm the FoodRescue AI assistant. I can tell you how much food has been "
+                 "allocated, what surplus is expiring soon, why a donation was matched the way it "
+                 "was, or anything about food safety and delivery routes. What would you like to know?")
+
+FOLLOW_UPS = {
+    "impact": ["What is the current waste situation?", "Any food safety concerns?"],
+    "waste": ["How much food has been allocated?", "Any food safety concerns?"],
+    "matching": ["What is the current waste situation?", "How much food has been allocated?"],
+    "safety": ["What is the current waste situation?", "Why was a donation matched?"],
+    "ops": ["How much food has been allocated?", "Any food safety concerns?"],
+    "inventory": ["What is the current waste situation?", "Any food safety concerns?"],
+    "greeting": ["How much food has been allocated?", "What is the current waste situation?"],
+}
 
 
 def _detect_intent(q: str) -> str:
     ql = q.lower()
-    words = set(ql.split())
+    words = set(re.split(r"\W+", ql))
+    # greetings need a short, standalone greeting — not any question containing "hi"
+    if ql.strip() in {"hi", "hello", "hey", "yo", "hi!", "hello!", "hey!"} or \
+       ql.strip() in {"good morning", "good afternoon", "good evening"}:
+        return "greeting"
     best, hits = "unknown", 0
     for intent, kws in INTENTS.items():
-        # count keyword hits; multi-word keywords count when present in the query
+        if intent == "greeting":
+            continue
         n = sum(1 for k in kws if (k in words) or (k in ql and " " in k))
         if n > hits:
             best, hits = intent, n
@@ -54,23 +79,39 @@ def answer(question: str, db: Session) -> dict:
     intent = _detect_intent(question)
 
     if intent == "unknown":
-        return {"answer": FALLBACK_TEXT, "sources": [], "grounded": False,
-                "disclaimer": "the assistant only answers questions about the application's live data"}
+        return _reply(FALLBACK_TEXT, sources=[], grounded=False, details=None,
+                      follow_ups=["How much food has been allocated?",
+                                  "What is the current waste situation?"])
+
+    if intent == "greeting":
+        return _reply(GREETING_TEXT, sources=[], grounded=False, details=None,
+                      follow_ups=FOLLOW_UPS["greeting"])
 
     if intent == "impact":
         assigns = db.query(Assignment).filter(
             Assignment.status.in_(["accepted", "completed"])).all()
         allocated = round(sum(a.quantity_kg for a in assigns), 1)
+        delivered = round(sum(a.quantity_kg for a in assigns if a.status == "completed"), 1)
         if allocated == 0:
-            return _say("No food has been allocated yet — there are no accepted assignments in the database. "
-                        "Accept a matching recommendation first, then ask me again.", sources=["assignments table"])
-        return _say(
-            f"Currently {allocated} kg of food has been allocated across "
-            f"{len(assigns)} accepted assignments. That is an estimated {meals_from_kg(allocated)} meals "
-            f"and about {co2e_from_kg(allocated)} kg CO2e avoided. "
-            "Note: meal and CO2e figures are estimates using the disclosed conversion factors; "
-            "the underlying data is synthetic.",
-            sources=["assignments table", "impact conversion factors"])
+            return _reply(
+                "No food has been allocated yet. Once you accept a matching "
+                "recommendation, I can show you the numbers here.",
+                sources=["assignments"], grounded=True,
+                details="There are currently no accepted assignments in the database.",
+                follow_ups=["What is the current waste situation?", "How many donations are open?"])
+        return _reply(
+            f"So far, {allocated} kg of food has been allocated across {len(assigns)} "
+            f"assignments — that's roughly {meals_from_kg(allocated)} meals and about "
+            f"{co2e_from_kg(allocated)} kg of avoided emissions. 💚",
+            sources=["assignments"],
+            grounded=True,
+            details=(
+                f"Allocated: {allocated} kg (accepted assignments). Delivered: {delivered} kg "
+                f"(confirmed completed). Meals use 0.45 kg/meal and emissions use 2.5 kg CO2e "
+                "per kg food — both are demo assumptions. All data is synthetic (fictional city "
+                "of Fairview)."
+            ),
+            follow_ups=FOLLOW_UPS["impact"])
 
     if intent == "waste":
         donations = db.query(Donation).all()
@@ -81,33 +122,47 @@ def answer(question: str, db: Session) -> dict:
             cats[d.category] = round(cats.get(d.category, 0) + d.remaining_kg, 1)
         top = max(cats.items(), key=lambda kv: kv[1], default=None)
         urgent = [d for d in open_d if hours_left(d.expires_at) < 6]
-        msg = (f"There are currently {len(open_d)} open donations totalling {total_open} kg. ")
+        msg = (f"There are {len(open_d)} open donations right now, totalling {total_open} kg. ")
         if top:
-            msg += f"The largest category is {top[0]} ({top[1]} kg). "
+            msg += f"The biggest category is {top[0].replace('_', ' ')} ({top[1]} kg). "
         if urgent:
-            msg += (f"{len(urgent)} expire within 6 hours — prioritise those. ")
-        return _say(msg, sources=["donations table"])
+            msg += (f"Heads up — {len(urgent)} of them expire within 6 hours, so those should "
+                    "be picked up first.")
+        else:
+            msg += "Nothing is about to expire in the next 6 hours."
+        return _reply(msg, sources=["donations"], grounded=True,
+                      details="All quantities are live from the synthetic Fairview demo dataset.",
+                      follow_ups=FOLLOW_UPS["waste"])
 
     if intent == "matching":
         d_id = _extract_donation_id(question)
         if d_id is None:
-            return _say(
-                "I can explain a specific match if you give me a donation id — "
-                "for example: 'why was donation 3 matched?'",
-                sources=[])
+            return _reply(
+                "Sure — tell me which donation you're curious about and I'll walk you through "
+                "it. For example, ask: \"why was donation 3 matched?\"",
+                sources=[], grounded=False, details=None,
+                follow_ups=["What is the current waste situation?"])
         d = db.get(Donation, d_id)
         if not d:
-            return _say(f"Donation {d_id} does not exist in the database.", sources=[])
+            return _reply(f"I couldn't find donation {d_id} — it may have been removed.",
+                          sources=[], grounded=False, details=None,
+                          follow_ups=["What is the current waste situation?"])
         assigns = db.query(Assignment).filter(Assignment.donation_id == d_id).all()
         if not assigns:
-            return _say(f"Donation {d_id} ('{d.title}') has no assignments yet. "
-                        "Run matching to generate recommendations.", sources=["assignments table"])
+            return _reply(f"Donation {d_id} ('{d.title}') hasn't been matched yet. "
+                          "Run matching on the Matching page and I'll have an answer for you.",
+                          sources=["assignments"], grounded=True, details=None,
+                          follow_ups=["What is the current waste situation?"])
         a = assigns[0]
         r = db.get(Organization, a.recipient_id)
-        return _say(
-            f"Donation {d_id} ('{d.title}', {d.remaining_kg} kg remaining) was matched with "
-            f"{r.name} at score {a.match_score}/100. Reasons: {a.explanation}.",
-            sources=["assignments table", "matching engine"])
+        return _reply(
+            f"Donation {d_id} ('{d.title}') was matched with **{r.name}** at score "
+            f"{a.match_score}/100. In short: {a.explanation}.",
+            sources=["assignments", "matching engine"],
+            grounded=True,
+            details=("Score weights: quantity 25%, category 20%, distance 20%, shelf life 20%, "
+                     "capacity 15%. Full factor breakdown is on the Matching page."),
+            follow_ups=FOLLOW_UPS["matching"])
 
     if intent == "safety":
         flagged = db.query(Assignment).filter(Assignment.status == "flagged_manual_review").count()
@@ -115,42 +170,63 @@ def answer(question: str, db: Session) -> dict:
                     if hours_left(d.expires_at) < 2]
         cold = [d for d in db.query(Donation).filter(Donation.remaining_kg > 0).all()
                 if d.needs_cold_chain]
-        return _say(
-            f"Food-safety status: {flagged} assignment(s) flagged for manual review; "
-            f"{len(expiring)} open donation(s) expire within 2 hours; "
-            f"{len(cold)} need cold chain. Flagged pairs are never auto-approved.",
-            sources=["assignments table", "donations table"])
+        parts = []
+        if flagged:
+            parts.append(f"{flagged} assignment(s) are waiting for a manual safety review")
+        if expiring:
+            parts.append(f"{len(expiring)} donation(s) expire within 2 hours")
+        if cold:
+            parts.append(f"{len(cold)} need cold-chain storage")
+        msg = ("All clear — nothing is flagged or about to expire right now. ✅"
+               if not parts else "Here's the current safety picture: " + "; ".join(parts) + ". "
+               "Flagged pairs always need a human decision — nothing unsafe is auto-approved.")
+        return _reply(msg, sources=["assignments", "donations"], grounded=True,
+                      details="Cold-chain mismatches and <2 h shelf life are hard constraints in the matching engine.",
+                      follow_ups=FOLLOW_UPS["safety"])
 
     if intent == "ops":
         accepted = db.query(Assignment).filter(
             Assignment.status.in_(["accepted", "completed"])).all()
         if not accepted:
-            return _say("There are no accepted assignments to route yet.", sources=["assignments table"])
-        return _say(
-            f"{len(accepted)} accepted assignment(s) are ready for routing. "
-            "The Route Optimisation page builds capacity-limited vehicle routes and serves "
-            "donations expiring within 2 hours first.",
-            sources=["assignments table"])
+            return _reply("There's nothing to route yet — accept a matching recommendation first "
+                          "and the Routes page will build a plan for you.",
+                          sources=["assignments"], grounded=True, details=None,
+                          follow_ups=["How much food has been allocated?"])
+        return _reply(
+            f"{len(accepted)} allocation(s) are ready for routing. The Routes page plans "
+            "capacity-limited vehicle trips and puts anything expiring within 2 hours at the "
+            "front of the queue.",
+            sources=["assignments"], grounded=True,
+            details="Distances shown are straight-line estimates, not actual road routes.",
+            follow_ups=FOLLOW_UPS["ops"])
 
-    # inventory: only reached when the question explicitly asks counts
+    # inventory: explicit count questions
     donors = db.query(Organization).filter(Organization.role == "donor").count()
     recips = db.query(Organization).filter(Organization.role == "recipient").count()
     open_d = db.query(Donation).filter(Donation.remaining_kg > 0).count()
-    return _say(
-        f"{donors} donor organisations, {recips} recipient organisations, "
-        f"{open_d} open donations.",
-        sources=["organizations table", "donations table"])
+    return _reply(
+        f"There are {donors} donors, {recips} recipient organisations and {open_d} open "
+        "donations in the network right now.",
+        sources=["organizations", "donations"], grounded=True,
+        details="All organisations and donations are synthetic demo data (fictional city of Fairview).",
+        follow_ups=FOLLOW_UPS["inventory"])
 
 
 def _extract_donation_id(q: str) -> int | None:
-    import re
     m = re.search(r"\b(?:donation|id)\s*#?(\d+)\b", q.lower())
     return int(m.group(1)) if m else None
 
 
-def _say(text: str, sources: list[str]) -> dict:
-    return {"answer": text, "sources": sources, "grounded": True,
-            "disclaimer": "every figure above was queried live from the application database"}
+def _reply(text: str, sources: list[str], grounded: bool,
+           details: str | None, follow_ups: list[str]) -> dict:
+    return {
+        "answer": text,
+        "sources": sources,
+        "grounded": grounded,
+        "details": details,          # rendered in an expandable "View details" section
+        "follow_ups": follow_ups,    # suggested chips for a conversational flow
+        "disclaimer": "figures queried live from the application database; synthetic demo data",
+    }
 
 
 @router.post("/ask")

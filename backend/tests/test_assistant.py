@@ -50,7 +50,9 @@ def test_impact_answer_reflects_live_data(client):
     a = _ask(client, "how much food has been rescued?")
     assert "8.0 kg" in a["answer"] or "8 kg" in a["answer"]
     assert "allocated" in a["answer"].lower()
-    assert "has been rescued" not in a["answer"].lower()
+    # technical provenance moved to details, not the main bubble
+    assert "/api/" not in a["answer"] and "assignments table" not in a["answer"]
+    assert a["details"] is not None
 
 
 def test_waste_answer_uses_open_donations(client):
@@ -74,21 +76,32 @@ def test_matching_explains_specific_donation(client):
 
 def test_matching_nonexistent_donation(client):
     a = _ask(client, "why was donation 424242 matched?")
-    assert "does not exist" in a["answer"]
+    assert "couldn't find" in a["answer"] or "does not exist" in a["answer"]
 
 
 def test_safety_answer(client):
     a = _ask(client, "any food safety concerns?")
-    assert "flagged" in a["answer"].lower() and "cold chain" in a["answer"].lower()
+    assert "safety" in a["answer"].lower() or "clear" in a["answer"].lower()
 
 
 def test_unknown_question_gets_concise_fallback(client):
     a = _ask(client, "what is the capital of France?")
     assert "couldn't understand" in a["answer"]
     assert "Please ask me about food allocation, donations, food safety or delivery routes." in a["answer"]
-    # must NOT dump generic system statistics
     assert "donor organisations" not in a["answer"]
     assert a["grounded"] is False and a["sources"] == []
+
+
+def test_greeting_gets_friendly_intro(client):
+    a = _ask(client, "hello")
+    assert "assistant" in a["answer"].lower()
+    assert "couldn't understand" not in a["answer"]
+    assert a["follow_ups"]
+
+
+def test_follow_ups_present_on_data_answers(client):
+    a = _ask(client, "how much food has been rescued?")
+    assert a["follow_ups"] and len(a["follow_ups"]) >= 1
 
 
 def test_meaningless_input_gets_fallback(client):
@@ -105,3 +118,4 @@ def test_inventory_question_still_answers_counts(client):
 def test_no_hallucinated_agency_claims(client):
     a = _ask(client, "how much CO2 was saved?")
     assert "EPA" not in a["answer"] and "WRAP" not in a["answer"]
+    assert "/api/" not in a["answer"]

@@ -130,4 +130,5 @@ export interface ExecuteResult {
 
 export interface AssistantAnswer {
   answer: string; sources: string[]; grounded: boolean; disclaimer: string;
+  details?: string | null; follow_ups?: string[];
 }
