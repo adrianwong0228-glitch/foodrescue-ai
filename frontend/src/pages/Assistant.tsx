@@ -44,11 +44,16 @@ export default function Assistant() {
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`card p-4 max-w-[85%] text-sm leading-relaxed ${
-              m.role === "user" ? "bg-forest text-white border-forest" : ""}`}>
+            <div className={`p-4 max-w-[85%] text-sm leading-relaxed rounded-[10px] ${
+              m.role === "user"
+                ? "bg-forest text-white dark:bg-sage dark:text-charcoal"
+                : "card"
+            }`}>
               <p>{m.text}</p>
               {m.sources && m.sources.length > 0 && (
-                <p className="text-[10px] text-charcoal-soft/70 mt-2">sources: {m.sources.join(", ")}</p>
+                <p className={`text-[10px] mt-2 ${m.role === "user" ? "text-sage/80" : "text-charcoal-soft/70"}`}>
+                  sources: {m.sources.join(", ")}
+                </p>
               )}
             </div>
           </div>

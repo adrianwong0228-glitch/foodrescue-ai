@@ -63,3 +63,14 @@
   kept; blur normalisation correct.
 - e2e selectors updated for the new input role; 79 pytest + 10-point UI
   regression + 3-flow POST diagnosis all green; zero console errors.
+
+## v1.4.2 hotfix — 2026-12-19
+
+**AI Assistant chat bubble fix**
+- User messages were invisible: the `.card` component class (white background,
+  applied later in the class string) overrode `bg-forest text-white` due to
+  Tailwind's layer ordering. User bubbles now use explicit styles without the
+  `.card` class: forest-green background with white text in light mode; sage
+  background with charcoal text in dark mode. AI reply bubbles unchanged.
+- Verified in-browser: user bubble computed style rgb(22,61,44) with white
+  text; sources line recoloured for contrast.
